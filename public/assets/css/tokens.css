@@ -1,0 +1,129 @@
+/* ==========================================================================
+   توکن‌های طراحی — رنگ، تایپوگرافی، فاصله‌ها، شعاع و سایه
+   تغییر تم اصلی سایت فقط با ویرایش همین فایل انجام می‌شود.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../fonts/Vazirmatn-Black.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* تایپوگرافی */
+  --font-sans: 'Vazirmatn', 'IRANSans', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.84rem;
+  --fs-base: 0.95rem;
+  --fs-md: 1.05rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.6rem;
+  --fs-2xl: 2.1rem;
+  --fs-3xl: clamp(2rem, 4.4vw, 3.35rem);
+  --lh-base: 1.85;
+
+  /* فاصله‌ها */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* شعاع و لایه */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+  --container: 1180px;
+  --header-h: 74px;
+  --z-header: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 0.25s;
+}
+
+/* ---------- تم تاریک (پیش‌فرض) ---------- */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #080d12;
+  --bg-elevated: #0f1720;
+  --surface: #131d27;
+  --surface-2: #192634;
+  --surface-3: #223345;
+  --glass: rgba(13, 20, 28, 0.82);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --text: #f1f5f9;
+  --text-muted: #a3b3c6;
+  --text-soft: #7b8da1;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 10px 28px rgba(0, 0, 0, 0.28);
+  --overlay: rgba(3, 7, 12, 0.72);
+  --input-bg: #0e1722;
+}
+
+/* ---------- تم روشن ---------- */
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f7fa;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eef3f8;
+  --surface-3: #e2eaf2;
+  --glass: rgba(255, 255, 255, 0.86);
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-soft: #64748b;
+  --shadow: 0 20px 50px rgba(15, 23, 42, 0.09);
+  --shadow-sm: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --overlay: rgba(15, 23, 42, 0.5);
+  --input-bg: #ffffff;
+}
+
+/* ---------- پالت رنگی (زمردی + طلایی) ---------- */
+:root,
+[data-accent='emerald'] {
+  --accent: #10b981;
+  --accent-strong: #059669;
+  --accent-2: #d4af37;
+  --accent-soft: rgba(16, 185, 129, 0.14);
+  --accent-glow: rgba(16, 185, 129, 0.3);
+  --accent-contrast: #04150f;
+  --danger: #f43f5e;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.14);
+}

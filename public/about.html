@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <title>درباره من | امین جباری فیروزجاه</title>
+  <meta name="description" content="درباره امین جباری فیروزجاه — طراح UI/UX، وب‌سایت و اپلیکیشن، گرافیک و رابط کاربری بازی؛ ارزش‌ها، مهارت‌ها و روند کار" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="canonical" href="/about" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body data-page="about" id="top">
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="siteHeader"></div>
+
+  <main id="main">
+    <section class="page-hero" id="about-intro">
+      <div class="container">
+        <nav aria-label="مسیر صفحه"><ol class="breadcrumbs"><li><a href="/">خانه</a></li><li aria-current="page">درباره من</li></ol></nav>
+        <h1 id="aboutTitle">درباره من</h1>
+        <p id="aboutLead">کمی از مسیر حرفه‌ای، ارزش‌ها و شیوه کارم؛ اگر این نگاه به پروژه شما نزدیک است، خوشحال می‌شوم گفتگو کنیم.</p>
+      </div>
+    </section>
+
+    <section class="section" id="about" aria-label="متن درباره من">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-text">
+            <div id="aboutParagraphs"><div class="loading-block"><span class="spinner" aria-hidden="true"></span>در حال بارگذاری…</div></div>
+            <span class="about-sign">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              پاسخ‌گویی شفاف، تحویل سر وقت، مستندسازی کامل
+            </span>
+          </div>
+          <div class="about-stats" id="aboutStats" aria-label="آمار و دستاوردها"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="values" aria-label="ارزش‌های کاری">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">ارزش‌ها</span>
+            <h2 class="section-title" style="font-size:var(--fs-xl)">چطور کار می‌کنم؟</h2>
+          </div>
+        </div>
+        <div class="values-grid" id="valuesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="skills" aria-label="مهارت‌ها و نرم‌افزارها">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">مهارت‌ها</span>
+            <h2 class="section-title" style="font-size:var(--fs-xl)">تخصص‌ها و ابزارها</h2>
+          </div>
+        </div>
+        <div class="skills-grid">
+          <div class="skills-panel">
+            <h3>تخصص‌های کلیدی</h3>
+            <div class="skill-list" id="skillsList"></div>
+          </div>
+          <div class="skills-panel">
+            <h3>نرم‌افزارها و تکنولوژی‌ها</h3>
+            <div class="software-cloud" id="softwareCloud"></div>
+            <p class="skills-note">ترکیب ابزارهای طراحی و کدنویسی به من اجازه می‌دهد از ایده تا تحویل نهایی کنار شما باشم؛ بدون واسطه‌های اضافه و با کیفیت یکدست.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="process" aria-label="روند اجرای پروژه‌ها">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">روند کار</span>
+            <h2 class="section-title" style="font-size:var(--fs-xl)">روند اجرای پروژه‌ها</h2>
+          </div>
+        </div>
+        <div class="process-grid" id="processGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="cta" aria-label="شروع همکاری">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>بیایید درباره پروژه شما صحبت کنیم</h2>
+            <p>سفارش خود را ثبت کنید یا از صفحه تماس پیام بدهید.</p>
+          </div>
+          <div class="hero-ctas" style="margin:0">
+            <a class="btn btn-primary btn-lg" href="/order" data-track-cta="about_order">ثبت سفارش پروژه</a>
+            <a class="btn btn-outline btn-lg" href="/contact">تماس با من</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/tracker.js"></script>
+  <script src="/assets/js/site/common.js"></script>
+  <script src="/assets/js/site/about.js"></script>
+</body>
+</html>

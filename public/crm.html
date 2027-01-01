@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a0f1d" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>سرنخ‌ها و فروش (CRM) | امین جباری فیروزجاه</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/admin.css" />
+  <link rel="stylesheet" href="/assets/css/crm.css" />
+</head>
+<body class="crm-body">
+  <a class="skip-link" href="#crmContent">پرش به محتوای CRM</a>
+
+  <div class="panel-loading" id="crmLoading" role="status" aria-live="polite">
+    <span class="spinner" style="width:26px;height:26px;color:var(--accent)" aria-hidden="true"></span>
+    <span>در حال بررسی نشست کاربری…</span>
+  </div>
+
+  <div id="crmApp" hidden>
+    <header class="crm-top">
+      <div class="crm-top-inner">
+        <a class="crm-brand" href="/crm" aria-label="سرنخ‌ها و فروش">
+          <span class="mark" dir="ltr" aria-hidden="true">CRM</span>
+          <span>سرنخ‌ها و فروش<small>ارتباط با مشتری — کاملاً جدا از مدیریت محتوا</small></span>
+        </a>
+        <div class="crm-top-actions">
+          <span class="crm-user"><span class="dot" dir="ltr" aria-hidden="true">AD</span><span class="name" id="crmUserName">مدیر سایت</span></span>
+          <a class="icon-btn" href="/admin" title="مدیریت محتوا" aria-label="رفتن به مدیریت محتوا">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </a>
+          <a class="icon-btn" href="/" target="_blank" rel="noopener" title="مشاهده وب‌سایت" aria-label="مشاهده وب‌سایت">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          <button type="button" class="icon-btn" data-theme-toggle aria-label="تغییر حالت روشن و تاریک" aria-pressed="false"></button>
+          <button type="button" class="icon-btn" id="crmRefresh" aria-label="به‌روزرسانی داده‌ها" title="به‌روزرسانی">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="crmLogout" aria-label="خروج از حساب" title="خروج">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="crm-tabs" role="tablist" aria-label="بخش‌های سرنخ‌ها و فروش">
+        <button type="button" class="crm-tab" role="tab" data-view="dashboard" aria-selected="true" id="tab_dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          داشبورد
+        </button>
+        <button type="button" class="crm-tab" role="tab" data-view="leads" aria-selected="false" id="tab_leads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          قیف سرنخ‌ها <span class="cnt" data-count="leads">۰</span>
+        </button>
+        <button type="button" class="crm-tab" role="tab" data-view="orders" aria-selected="false" id="tab_orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          سفارش‌ها <span class="cnt" data-count="orders">۰</span>
+        </button>
+        <button type="button" class="crm-tab" role="tab" data-view="messages" aria-selected="false" id="tab_messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          پیام‌ها <span class="cnt" data-count="messages">۰</span>
+        </button>
+        <button type="button" class="crm-tab" role="tab" data-view="members" aria-selected="false" id="tab_members">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          اعضا <span class="cnt" data-count="members">۰</span>
+        </button>
+        <button type="button" class="crm-tab" role="tab" data-view="sales" aria-selected="false" id="tab_sales">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+          فروش <span class="cnt" data-count="sales">۰</span>
+        </button>
+        <button type="button" class="crm-tab" role="tab" data-view="visitors" aria-selected="false" id="tab_visitors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
+          بازدیدکنندگان <span class="cnt" data-count="visitors">۰</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="crm-main" id="crmContent" role="tabpanel" tabindex="-1" aria-live="off"></main>
+  </div>
+
+  <div class="drawer-backdrop" id="visitorDrawer" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="visitorDrawerTitle">
+      <div class="drawer-head">
+        <div>
+          <h2 id="visitorDrawerTitle">جزئیات بازدیدکننده</h2>
+          <p id="visitorDrawerSub"></p>
+        </div>
+        <button type="button" class="icon-btn" id="closeVisitorDrawer" aria-label="بستن جزئیات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="visitorDrawerBody"></div>
+    </aside>
+  </div>
+
+  <div class="modal-backdrop" id="crmModal" role="dialog" aria-modal="true" aria-labelledby="crmModalTitle" aria-hidden="true">
+    <div class="modal" style="width:min(760px,100%)">
+      <div class="modal-head">
+        <h3 id="crmModalTitle">عنوان</h3>
+        <button type="button" class="icon-btn" id="crmModalClose" aria-label="بستن پنجره">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="crmModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/charts.js"></script>
+  <script src="/assets/js/crm/crm.js"></script>
+</body>
+</html>

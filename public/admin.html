@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>مدیریت محتوا | امین جباری فیروزجاه</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+  <link rel="stylesheet" href="/assets/css/admin.css" />
+  <link rel="stylesheet" href="/assets/css/cms.css" />
+</head>
+<body class="panel-body">
+  <a class="skip-link" href="#panelContent">پرش به محتوای پنل</a>
+
+  <div class="panel-loading" id="panelLoading" role="status" aria-live="polite">
+    <span class="spinner" style="width:26px;height:26px;color:var(--accent)" aria-hidden="true"></span>
+    <span>در حال بررسی نشست کاربری…</span>
+  </div>
+
+  <div class="panel-app" id="panelApp" hidden>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <aside class="panel-sidebar" id="panelSidebar" aria-label="ناوبری مدیریت محتوا">
+      <a class="brand" href="/" aria-label="مشاهده وب‌سایت">
+        <span class="brand-mark" dir="ltr" aria-hidden="true">AJ</span>
+        <span class="brand-text">مدیریت محتوا<small>سایت امین جباری فیروزجاه</small></span>
+      </a>
+
+      <nav class="panel-nav" aria-label="بخش‌های مدیریت محتوا">
+        <span class="panel-nav-label">محتوای سایت</span>
+        <button type="button" class="p-nav-btn" data-view="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          نمای کلی
+        </button>
+        <button type="button" class="p-nav-btn" data-view="projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          نمونه‌کارها
+          <span class="nav-count" data-count="projects">۰</span>
+        </button>
+        <button type="button" class="p-nav-btn" data-view="articles">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          مقالات
+          <span class="nav-count" data-count="articles">۰</span>
+        </button>
+        <button type="button" class="p-nav-btn" data-view="services">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.4-6.3-4.6L5.7 21 8 13.6 2 9.2h7.6z"/></svg>
+          خدمات
+          <span class="nav-count" data-count="services">۰</span>
+        </button>
+        <button type="button" class="p-nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          تنظیمات سایت
+        </button>
+
+        <span class="panel-nav-label">بخش‌های دیگر</span>
+        <a class="p-nav-btn" href="/crm" style="text-decoration:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          سرنخ‌ها و فروش
+        </a>
+        <a class="p-nav-btn" href="/" target="_blank" rel="noopener" style="text-decoration:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          مشاهده وب‌سایت
+        </a>
+      </nav>
+
+      <div class="panel-side-foot">
+        <div class="panel-user">
+          <span class="avatar" dir="ltr" aria-hidden="true">AD</span>
+          <div>
+            <strong id="panelUserName">مدیر سایت</strong>
+            <span id="panelUserRole">admin</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" id="logoutBtn">خروج از حساب</button>
+      </div>
+    </aside>
+
+    <div class="panel-main">
+      <header class="panel-topbar">
+        <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="باز کردن منوی پنل" aria-expanded="false" aria-controls="panelSidebar">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="panel-title-wrap">
+          <h1 id="viewTitle">نمای کلی</h1>
+          <p id="viewSubtitle">خلاصه وضعیت محتوای سایت</p>
+        </div>
+        <div class="panel-tools">
+          <label class="search-box">
+            <span class="sr-only">جستجو در محتوا</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="input" type="search" id="cmsSearch" placeholder="جستجو در عنوان‌ها…" autocomplete="off" />
+          </label>
+          <button type="button" class="icon-btn" data-theme-toggle aria-label="تغییر حالت روشن و تاریک" aria-pressed="false"></button>
+          <button type="button" class="icon-btn" id="refreshBtn" aria-label="به‌روزرسانی داده‌ها" title="به‌روزرسانی">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="panel-content" id="panelContent" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="panelModal" role="dialog" aria-modal="true" aria-labelledby="panelModalTitle" aria-hidden="true">
+    <div class="modal" style="width:min(860px,100%)">
+      <div class="modal-head">
+        <h3 id="panelModalTitle">عنوان</h3>
+        <button type="button" class="icon-btn" id="panelModalClose" aria-label="بستن پنجره">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="panelModalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/admin/admin.js"></script>
+</body>
+</html>

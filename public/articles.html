@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <title>مقالات | امین جباری فیروزجاه</title>
+  <meta name="description" content="یادداشت‌ها و مقالات امین جباری فیروزجاه درباره طراحی رابط کاربری، برندینگ، وب و کسب‌وکار طراحی" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="canonical" href="/articles" />
+  <link rel="alternate" type="application/rss+xml" title="مقالات" href="/rss.xml" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body data-page="articles" id="top">
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="siteHeader"></div>
+
+  <main id="main">
+    <section class="page-hero" id="articles-intro">
+      <div class="container">
+        <nav aria-label="مسیر صفحه"><ol class="breadcrumbs"><li><a href="/">خانه</a></li><li aria-current="page">مقالات</li></ol></nav>
+        <h1>مقالات و یادداشت‌ها</h1>
+        <p>تجربه‌ها و نکته‌هایی درباره طراحی رابط کاربری، هویت بصری، وب و مدیریت پروژه‌های طراحی.</p>
+      </div>
+    </section>
+
+    <section class="section" id="articles-list" aria-label="فهرست مقالات">
+      <div class="container">
+        <div class="toolbar-row">
+          <div class="filter-bar" id="articleFilters" role="group" aria-label="فیلتر دسته مقالات"></div>
+          <label class="search-inline">
+            <span class="sr-only">جستجو در مقالات</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="input" type="search" id="articleSearch" placeholder="جستجو در مقالات…" autocomplete="off" />
+          </label>
+        </div>
+        <p class="result-count" id="articlesCount" role="status" aria-live="polite" style="margin-bottom:16px"></p>
+        <div id="pageAlert" hidden></div>
+        <div class="article-grid" id="articlesGrid">
+          <div class="loading-block"><span class="spinner" aria-hidden="true"></span>در حال بارگذاری مقالات…</div>
+        </div>
+        <div style="text-align:center;margin-top:28px">
+          <button type="button" class="btn btn-outline" id="loadMoreArticles" hidden>نمایش مقالات بیشتر</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/tracker.js"></script>
+  <script src="/assets/js/site/common.js"></script>
+  <script src="/assets/js/site/cards.js"></script>
+  <script src="/assets/js/site/articles.js"></script>
+</body>
+</html>

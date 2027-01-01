@@ -1,0 +1,8 @@
+# نمونه متغیرهای محیطی — این فایل را به .dev.vars کپی کنید (فایل .dev.vars در git نیست)
+# برای محیط محلی می‌توانید ADMIN_PASSWORD بگذارید؛ سرور توسعه خودش هش PBKDF2 را می‌سازد.
+# برای کلادفلر فقط ADMIN_PASSWORD_HASH را به‌صورت Secret ثبت کنید (خروجی npm run hash-password).
+
+ADMIN_USERNAME=admin
+ADMIN_DISPLAY=مدیر سایت
+ADMIN_PASSWORD=یک-رمز-قوی-محلی
+# ADMIN_PASSWORD_HASH=pbkdf2$100000$...

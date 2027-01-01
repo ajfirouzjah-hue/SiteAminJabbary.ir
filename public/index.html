@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <title>امین جباری فیروزجاه | طراح UI/UX، وب‌سایت، گرافیک و UI بازی</title>
+  <meta name="description" content="وب‌سایت رسمی و نمونه‌کارهای امین جباری فیروزجاه — طراح UI/UX، وب‌سایت و اپلیکیشن، طراح گرافیک، رابط کاربری بازی، سه‌بعدی و عکاسی" />
+  <meta property="og:title" content="امین جباری فیروزجاه | طراح UI/UX، وب‌سایت، گرافیک و UI بازی" />
+  <meta property="og:description" content="نمونه‌کارها، خدمات، مقالات و راه‌های ارتباطی طراح محصول و گرافیک" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fa_IR" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="canonical" href="/" />
+  <link rel="alternate" type="application/rss+xml" title="مقالات" href="/rss.xml" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body data-page="home" id="top">
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="siteHeader"></div>
+
+  <main id="main">
+    <section class="hero" id="home" aria-label="معرفی">
+      <div class="container hero-grid" id="heroGrid">
+        <div class="loading-block" style="grid-column:1/-1"><span class="spinner" aria-hidden="true"></span>در حال بارگذاری…</div>
+      </div>
+    </section>
+
+    <section class="section" id="featured" aria-labelledby="featuredTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">نمونه‌کارها</span>
+            <h2 class="section-title" id="featuredTitle">پروژه‌هایی که با دقت ساخته شده‌اند</h2>
+          </div>
+          <a class="btn btn-outline" href="/portfolio">مشاهده همه نمونه‌کارها</a>
+        </div>
+        <div id="pageAlert" hidden></div>
+        <div class="portfolio-grid" id="featuredProjects">
+          <div class="loading-block"><span class="spinner" aria-hidden="true"></span>در حال بارگذاری نمونه‌کارها…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="services" aria-labelledby="homeServicesTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">خدمات</span>
+            <h2 class="section-title" id="homeServicesTitle">چه کارهایی انجام می‌دهم؟</h2>
+          </div>
+          <a class="btn btn-outline" href="/services">جزئیات خدمات</a>
+        </div>
+        <div class="services-grid" id="homeServices">
+          <div class="loading-block"><span class="spinner" aria-hidden="true"></span>در حال بارگذاری خدمات…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="articles" aria-labelledby="homeArticlesTitle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">مقالات</span>
+            <h2 class="section-title" id="homeArticlesTitle">یادداشت‌هایی درباره طراحی و محصول</h2>
+          </div>
+          <a class="btn btn-outline" href="/articles">همه مقالات</a>
+        </div>
+        <div class="article-grid" id="homeArticles">
+          <div class="loading-block"><span class="spinner" aria-hidden="true"></span>در حال بارگذاری مقالات…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cta" aria-label="شروع همکاری">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>پروژه‌ای در ذهن دارید؟</h2>
+            <p>فرم ثبت سفارش را پر کنید تا پس از بررسی، پیشنهاد زمان‌بندی و هزینه را دریافت کنید.</p>
+          </div>
+          <div class="hero-ctas" style="margin:0">
+            <a class="btn btn-primary btn-lg" href="/order" data-track-cta="home_order">ثبت سفارش پروژه</a>
+            <a class="btn btn-outline btn-lg" href="/contact">تماس با من</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/tracker.js"></script>
+  <script src="/assets/js/site/common.js"></script>
+  <script src="/assets/js/site/cards.js"></script>
+  <script src="/assets/js/site/home.js"></script>
+</body>
+</html>

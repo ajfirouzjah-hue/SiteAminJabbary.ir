@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <meta name="description" content="ورود امن به پنل مدیریت محتوا و سیستم سرنخ‌های سایت امین جباری فیروزجاه" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ورود به پنل مدیریت | امین جباری فیروزجاه</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/auth.css" />
+</head>
+<body class="auth-body">
+  <a class="skip-link" href="#authMain">پرش به فرم ورود</a>
+
+  <main class="auth-shell" id="authMain">
+    <section class="auth-visual" aria-labelledby="visualTitle">
+      <a class="brand" href="/" aria-label="بازگشت به وب‌سایت">
+        <span class="brand-mark" dir="ltr" aria-hidden="true">AJ</span>
+        <span class="brand-text">امین جباری فیروزجاه<small>طراح UI/UX، وب و گرافیک</small></span>
+      </a>
+
+      <div class="auth-visual-body">
+        <span class="auth-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          ناحیه مدیریت
+        </span>
+        <h1 id="visualTitle">دو پنل مستقل برای دو کار متفاوت</h1>
+        <p>محتوای سایت (نمونه‌کارها، مقالات، خدمات و تنظیمات) در «مدیریت محتوا» و سرنخ‌ها، سفارش‌ها، پیام‌ها و فروش در «سرنخ‌ها و فروش» مدیریت می‌شود.</p>
+
+        <ul class="auth-feature-list">
+          <li>
+            <span class="feature-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></span>
+            <span><strong>مدیریت محتوا</strong>ویرایش نمونه‌کارها، نوشتن مقاله با پیش‌نمایش، خدمات و تنظیمات سایت.</span>
+          </li>
+          <li>
+            <span class="feature-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+            <span><strong>سرنخ‌ها و فروش</strong>قیف لیدها، سفارش‌های ثبت‌شده، پیام‌ها، اعضا، فروش و رفتار بازدیدکنندگان.</span>
+          </li>
+          <li>
+            <span class="feature-icon" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+            <span><strong>امنیت کامل</strong>نشست HttpOnly، محافظت CSRF، هش PBKDF2 و قفل موقت پس از تلاش‌های ناموفق.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="auth-visual-foot">
+        <span>نشست امن HttpOnly</span><span>·</span><span>رمز هش‌شده با PBKDF2</span><span>·</span><span>محافظت CSRF</span>
+      </div>
+    </section>
+
+    <section class="auth-panel" aria-label="فرم ورود">
+      <div class="auth-card">
+        <div class="auth-head">
+          <span class="auth-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            ورود مدیر
+          </span>
+          <h2>خوش آمدید</h2>
+          <p>برای مدیریت محتوا، سرنخ‌ها و فروش وارد شوید.</p>
+        </div>
+
+        <form id="loginForm" class="auth-form" novalidate>
+          <div class="auth-alert" id="loginAlert" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span id="loginAlertText"></span>
+          </div>
+
+          <div class="field">
+            <label for="loginUsername">نام کاربری</label>
+            <input class="input" type="text" id="loginUsername" name="username" autocomplete="username" dir="ltr" placeholder="admin" required aria-describedby="loginUsernameError" />
+            <span class="error" id="loginUsernameError" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="loginPassword">رمز عبور</label>
+            <div class="password-wrap">
+              <input class="input" type="password" id="loginPassword" name="password" autocomplete="current-password" dir="ltr" placeholder="••••••••" required minlength="8" aria-describedby="loginPasswordError" />
+              <button type="button" class="password-toggle" id="passwordToggle" aria-label="نمایش رمز عبور" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <span class="error" id="loginPasswordError" aria-live="polite"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginSubmit">ورود به پنل</button>
+        </form>
+
+        <p class="auth-secure-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          پس از چند تلاش ناموفق، ورود به‌صورت موقت قفل می‌شود. اگر رمز خود را فراموش کرده‌اید، مقدار ADMIN_PASSWORD_HASH را در تنظیمات سرور بازنشانی کنید.
+        </p>
+
+        <div class="auth-links">
+          <a href="/">بازگشت به وب‌سایت</a>
+          <a href="/contact">تماس با پشتیبانی</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/panel/login.js"></script>
+</body>
+</html>

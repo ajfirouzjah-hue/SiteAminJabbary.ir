@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <title>نمونه‌کارها | امین جباری فیروزجاه</title>
+  <meta name="description" content="گزیده‌ای از پروژه‌های طراحی رابط کاربری، وب‌اپلیکیشن، گرافیک، رابط کاربری بازی و سه‌بعدی امین جباری فیروزجاه" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="canonical" href="/portfolio" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body data-page="portfolio" id="top">
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="siteHeader"></div>
+
+  <main id="main">
+    <section class="page-hero" id="work-intro">
+      <div class="container">
+        <nav aria-label="مسیر صفحه"><ol class="breadcrumbs"><li><a href="/">خانه</a></li><li aria-current="page">نمونه‌کارها</li></ol></nav>
+        <h1>نمونه‌کارها</h1>
+        <p>گزیده‌ای از پروژه‌های طراحی رابط کاربری، وب‌اپلیکیشن، گرافیک، رابط بازی و سه‌بعدی. برای دیدن جزئیات هر پروژه روی آن کلیک کنید.</p>
+      </div>
+    </section>
+
+    <section class="section" id="work" aria-label="فهرست نمونه‌کارها">
+      <div class="container">
+        <div class="filter-bar" id="portfolioFilters" role="group" aria-label="فیلتر نمونه‌کارها بر اساس دسته"></div>
+        <p class="sr-only" id="portfolioCount" role="status" aria-live="polite"></p>
+        <div id="pageAlert" hidden></div>
+        <div class="portfolio-grid" id="portfolioGrid">
+          <div class="loading-block"><span class="spinner" aria-hidden="true"></span>در حال بارگذاری نمونه‌کارها…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/tracker.js"></script>
+  <script src="/assets/js/site/common.js"></script>
+  <script src="/assets/js/site/cards.js"></script>
+  <script src="/assets/js/site/portfolio.js"></script>
+</body>
+</html>

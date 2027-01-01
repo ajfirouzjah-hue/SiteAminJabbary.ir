@@ -1,0 +1,24 @@
+# وابستگی‌ها و خروجی build
+node_modules/
+dist/
+.wrangler/
+
+# متغیرهای محیطی و رمزها — هرگز کامیت نشوند
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+
+# پایگاه داده محلی و فایل‌های موقت
+.dev-data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+
+# سیستم‌عامل و ویرایشگر
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

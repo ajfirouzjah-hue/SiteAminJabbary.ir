@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <title>تماس با من | امین جباری فیروزجاه</title>
+  <meta name="description" content="راه‌های ارتباطی با امین جباری فیروزجاه و فرم ارسال پیام و عضویت در خبرنامه" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="canonical" href="/contact" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body data-page="contact" id="top">
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="siteHeader"></div>
+
+  <main id="main">
+    <section class="page-hero" id="contact-intro">
+      <div class="container">
+        <nav aria-label="مسیر صفحه"><ol class="breadcrumbs"><li><a href="/">خانه</a></li><li aria-current="page">تماس با من</li></ol></nav>
+        <h1>تماس با من</h1>
+        <p>برای مشاوره، استعلام هزینه یا همکاری تیمی از هر طریقی که راحت‌ترید در ارتباط باشید. معمولاً در کمتر از ۲۴ ساعت کاری پاسخ می‌دهم.</p>
+      </div>
+    </section>
+
+    <section class="section" id="contact" aria-label="راه‌های ارتباطی و فرم پیام">
+      <div class="container">
+        <div class="contact-grid">
+          <div>
+            <div class="contact-cards" id="contactCards"></div>
+
+            <div class="join-form" style="margin-top:20px">
+              <h3 style="font-size:var(--fs-md);font-weight:800;margin-bottom:6px">عضویت در خبرنامه</h3>
+              <p style="font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:14px">از نمونه‌کارها، مقالات و پیشنهادهای ویژه زودتر باخبر شوید.</p>
+              <form id="joinForm" class="form-stack" novalidate>
+                <div class="field">
+                  <label for="joinName">نام و نام خانوادگی <span aria-hidden="true">*</span></label>
+                  <input class="input" type="text" id="joinName" name="name" maxlength="60" autocomplete="name" placeholder="نام شما" required aria-describedby="joinNameError" />
+                  <span class="error" id="joinNameError" aria-live="polite"></span>
+                </div>
+                <div class="field">
+                  <label for="joinEmail">ایمیل <span aria-hidden="true">*</span></label>
+                  <input class="input" type="email" id="joinEmail" name="email" maxlength="120" autocomplete="email" dir="ltr" placeholder="name@example.com" required aria-describedby="joinEmailError" />
+                  <span class="error" id="joinEmailError" aria-live="polite"></span>
+                </div>
+                <div class="field">
+                  <label for="joinInterest">حوزه مورد علاقه</label>
+                  <select class="select" id="joinInterest" name="interest"></select>
+                </div>
+                <div class="hp-field" aria-hidden="true">
+                  <label for="joinWebsite">وب‌سایت</label>
+                  <input type="text" id="joinWebsite" name="website" tabindex="-1" autocomplete="off" />
+                </div>
+                <label class="check" for="joinConsent">
+                  <input type="checkbox" id="joinConsent" name="consent" required aria-describedby="joinConsentError" />
+                  <span>مایلم ایمیل‌های خبرنامه را دریافت کنم و با ذخیره ایمیل خود موافقم.</span>
+                </label>
+                <span class="error" id="joinConsentError" aria-live="polite"></span>
+                <button type="submit" class="btn btn-primary btn-block">عضویت در خبرنامه</button>
+                <p class="form-status" id="joinStatus" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+
+          <div class="contact-panel">
+            <div id="contactFormWrap">
+              <h2 style="font-size:var(--fs-lg);font-weight:800;margin-bottom:6px">ارسال پیام</h2>
+              <p class="panel-sub" style="font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:20px">فیلدهای ستاره‌دار الزامی هستند.</p>
+
+              <form id="contactForm" class="form-stack" novalidate>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="contactName">نام و نام خانوادگی <span aria-hidden="true">*</span></label>
+                    <input class="input" type="text" id="contactName" name="name" maxlength="60" autocomplete="name" placeholder="مثلاً: علی محمدی" required aria-describedby="contactNameError" />
+                    <span class="error" id="contactNameError" aria-live="polite"></span>
+                  </div>
+                  <div class="field">
+                    <label for="contactContact">شماره تماس، ایمیل یا آیدی <span aria-hidden="true">*</span></label>
+                    <input class="input" type="text" id="contactContact" name="contact" maxlength="80" autocomplete="tel" placeholder="۰۹xxxxxxxxx یا @username" required aria-describedby="contactContactError" />
+                    <span class="error" id="contactContactError" aria-live="polite"></span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="contactSubject">موضوع</label>
+                  <input class="input" type="text" id="contactSubject" name="subject" maxlength="100" placeholder="مثلاً: مشاوره طراحی سایت" />
+                </div>
+
+                <div class="field">
+                  <label for="contactMessage">متن پیام <span aria-hidden="true">*</span></label>
+                  <textarea class="textarea" id="contactMessage" name="message" maxlength="2000" placeholder="پیام خود را بنویسید…" required aria-describedby="contactMessageError contactMessageCount"></textarea>
+                  <div style="display:flex;justify-content:space-between;gap:8px">
+                    <span class="error" id="contactMessageError" aria-live="polite"></span>
+                    <span class="hint" id="contactMessageCount" aria-live="off">۰ / ۲۰۰۰</span>
+                  </div>
+                </div>
+
+                <div class="hp-field" aria-hidden="true">
+                  <label for="contactWebsite">وب‌سایت</label>
+                  <input type="text" id="contactWebsite" name="website" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <label class="check" for="contactConsent">
+                  <input type="checkbox" id="contactConsent" name="consent" required aria-describedby="contactConsentError" />
+                  <span>موافقم اطلاعات واردشده برای پاسخ به این پیام ذخیره و استفاده شود.</span>
+                </label>
+                <span class="error" id="contactConsentError" aria-live="polite"></span>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-lg">ارسال پیام</button>
+                  <span class="form-status" id="contactStatus" role="status" aria-live="polite"></span>
+                </div>
+              </form>
+            </div>
+
+            <div class="form-success" id="contactSuccess" hidden>
+              <div class="success-icon" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <h4>پیام شما ثبت شد</h4>
+              <p>ممنون از اعتماد شما. در اولین فرصت از طریق راه ارتباطی که وارد کردید پاسخ می‌دهم.</p>
+              <button type="button" class="btn btn-outline" data-contact-again>ارسال پیام دیگر</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/tracker.js"></script>
+  <script src="/assets/js/site/common.js"></script>
+  <script src="/assets/js/site/contact.js"></script>
+</body>
+</html>

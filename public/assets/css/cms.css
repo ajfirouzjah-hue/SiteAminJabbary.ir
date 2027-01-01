@@ -1,0 +1,153 @@
+/* ==========================================================================
+   افزودنی‌های پنل مدیریت محتوا (CMS) — فرم‌های تنظیمات، تکرارشونده‌ها و ویرایشگر مقاله
+   ========================================================================== */
+
+.cms-section { display: flex; flex-direction: column; gap: var(--space-5); }
+
+.cms-card {
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.cms-card h2 { font-size: var(--fs-md); font-weight: 800; margin-bottom: 4px; }
+.cms-card > p.hint { font-size: var(--fs-xs); color: var(--text-soft); margin-bottom: var(--space-4); }
+
+.cms-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.cms-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.cms-grid-2 .full, .cms-grid-3 .full { grid-column: 1 / -1; }
+
+.cms-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-4);
+}
+
+/* تب‌های تنظیمات */
+.cms-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.cms-tab {
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.18s ease;
+}
+.cms-tab:hover { color: var(--text); }
+.cms-tab[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+/* تکرارشونده */
+.repeater { display: flex; flex-direction: column; gap: 8px; }
+.repeater-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.repeater-row .input,
+.repeater-row .select {
+  flex: 1 1 150px;
+  min-width: 0;
+  padding: 8px 11px;
+  font-size: var(--fs-sm);
+}
+.repeater-row .select { padding-left: 32px; }
+.repeater-remove {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+}
+.repeater-remove:hover { border-color: var(--danger); color: var(--danger); }
+.repeater-add { align-self: flex-start; }
+
+/* ویرایشگر مقاله */
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.editor-toolbar .btn { padding: 5px 10px; font-size: var(--fs-xs); }
+.editor-split { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); align-items: start; }
+.editor-pane .textarea { min-height: 360px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; line-height: 1.9; direction: rtl; }
+.preview-pane {
+  min-height: 360px;
+  max-height: 520px;
+  overflow: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.preview-pane .prose { font-size: 0.9rem; line-height: 1.95; }
+.preview-pane .prose h1 { font-size: 1.25rem; }
+.preview-pane .prose h2 { font-size: 1.05rem; margin-top: 20px; }
+.editor-pane-label { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); margin-bottom: 6px; display: block; }
+
+/* وضعیت انتشار */
+.pub-badge { display: inline-flex; align-items: center; gap: 5px; }
+.pub-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pub-on { color: var(--accent); }
+.pub-off { color: var(--text-soft); }
+
+/* کارت‌های آماری ساده */
+.mini-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.mini-stat {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.mini-stat span { display: block; font-size: var(--fs-xs); color: var(--text-soft); margin-bottom: 4px; }
+.mini-stat strong { font-size: 1.4rem; font-weight: 900; }
+
+/* پیش‌نمایش تصویر در جدول */
+.thumb-sm {
+  width: 42px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-grid;
+  place-items: center;
+  color: #fff;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--surface-3);
+}
+.thumb-sm img { width: 100%; height: 100%; object-fit: cover; }
+.thumb-sm svg { width: 16px; height: 16px; }
+.cell-flex { display: flex; align-items: center; gap: 10px; }
+
+@media (max-width: 900px) {
+  .cms-grid-2, .cms-grid-3, .editor-split { grid-template-columns: 1fr; }
+  .mini-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .mini-stats { grid-template-columns: 1fr; }
+}

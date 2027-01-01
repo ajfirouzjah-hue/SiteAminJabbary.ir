@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <title>ثبت سفارش پروژه | امین جباری فیروزجاه</title>
+  <meta name="description" content="ثبت سفارش طراحی وب‌سایت، رابط کاربری، هویت بصری، رابط بازی، عکاسی و مدل‌سازی سه‌بعدی — دریافت کد پیگیری و برآورد هزینه" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="canonical" href="/order" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body data-page="order" id="top">
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="siteHeader"></div>
+
+  <main id="main">
+    <section class="page-hero" id="order-intro">
+      <div class="container">
+        <nav aria-label="مسیر صفحه"><ol class="breadcrumbs"><li><a href="/">خانه</a></li><li aria-current="page">ثبت سفارش</li></ol></nav>
+        <h1>ثبت سفارش پروژه</h1>
+        <p>فرم زیر را کامل کنید تا سفارش شما با یک کد پیگیری ثبت شود و پس از بررسی، پیشنهاد زمان‌بندی و هزینه را دریافت کنید.</p>
+      </div>
+    </section>
+
+    <section class="section" id="order" aria-label="فرم ثبت سفارش">
+      <div class="container">
+        <div class="order-steps">
+          <div class="order-step"><span class="num" aria-hidden="true">۱</span><div><strong>ثبت درخواست</strong><span>فرم سفارش را با جزئیات کامل پر کنید.</span></div></div>
+          <div class="order-step"><span class="num" aria-hidden="true">۲</span><div><strong>بررسی و برآورد</strong><span>نیازها بررسی و پیشنهاد قیمت و زمان اعلام می‌شود.</span></div></div>
+          <div class="order-step"><span class="num" aria-hidden="true">۳</span><div><strong>شروع همکاری</strong><span>پس از تأیید، زمان‌بندی اجرا و تحویل مشخص می‌شود.</span></div></div>
+        </div>
+
+        <div class="order-layout">
+          <div class="contact-panel">
+            <div id="orderFormWrap">
+              <h2 style="font-size:var(--fs-lg);font-weight:800;margin-bottom:6px">مشخصات سفارش</h2>
+              <p class="panel-sub" style="font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:20px">فیلدهای ستاره‌دار الزامی هستند. اطلاعات شما فقط برای پاسخ به همین سفارش استفاده می‌شود.</p>
+
+              <form id="orderForm" class="form-stack" novalidate>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="orderName">نام و نام خانوادگی <span aria-hidden="true">*</span></label>
+                    <input class="input" type="text" id="orderName" name="name" maxlength="60" autocomplete="name" placeholder="مثلاً: علی محمدی" required aria-describedby="orderNameError" />
+                    <span class="error" id="orderNameError" aria-live="polite"></span>
+                  </div>
+                  <div class="field">
+                    <label for="orderContact">شماره تماس، ایمیل یا آیدی <span aria-hidden="true">*</span></label>
+                    <input class="input" type="text" id="orderContact" name="contact" maxlength="80" autocomplete="tel" placeholder="۰۹xxxxxxxxx یا @username" required aria-describedby="orderContactError" />
+                    <span class="error" id="orderContactError" aria-live="polite"></span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="field">
+                    <label for="orderService">نوع خدمت <span aria-hidden="true">*</span></label>
+                    <select class="select" id="orderService" name="service" required aria-describedby="orderServiceError">
+                      <option value="">انتخاب کنید…</option>
+                    </select>
+                    <span class="error" id="orderServiceError" aria-live="polite"></span>
+                  </div>
+                  <div class="field">
+                    <label for="orderBudget">بودجه تقریبی</label>
+                    <select class="select" id="orderBudget" name="budget">
+                      <option value="">انتخاب کنید (اختیاری)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="orderTimeline">زمان‌بندی مدنظر</label>
+                  <select class="select" id="orderTimeline" name="timeline">
+                    <option value="">انتخاب کنید (اختیاری)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="orderDescription">توضیحات پروژه <span aria-hidden="true">*</span></label>
+                  <textarea class="textarea" id="orderDescription" name="description" maxlength="3000" placeholder="هدف پروژه، مخاطب، امکانات موردنیاز و نمونه‌های موردپسند خود را بنویسید…" required aria-describedby="orderDescriptionError orderDescriptionCount"></textarea>
+                  <div style="display:flex;justify-content:space-between;gap:8px">
+                    <span class="error" id="orderDescriptionError" aria-live="polite"></span>
+                    <span class="hint" id="orderDescriptionCount" aria-live="off">۰ / ۳۰۰۰</span>
+                  </div>
+                </div>
+
+                <div class="hp-field" aria-hidden="true">
+                  <label for="orderWebsite">وب‌سایت</label>
+                  <input type="text" id="orderWebsite" name="website" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <label class="check" for="orderConsent">
+                  <input type="checkbox" id="orderConsent" name="consent" required aria-describedby="orderConsentError" />
+                  <span>موافقم اطلاعات واردشده برای بررسی و پاسخ به این سفارش ذخیره و استفاده شود.</span>
+                </label>
+                <span class="error" id="orderConsentError" aria-live="polite"></span>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-lg">ثبت سفارش</button>
+                  <span class="form-status" id="orderStatus" role="status" aria-live="polite"></span>
+                </div>
+              </form>
+            </div>
+
+            <div class="form-success" id="orderSuccess" hidden>
+              <div class="success-icon" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <h4>سفارش شما ثبت شد</h4>
+              <p>کد پیگیری سفارش: <strong id="orderCode" style="color:var(--accent);direction:ltr;display:inline-block">—</strong><br />این کد را نگه دارید. به‌زودی از طریق راه ارتباطی که وارد کردید پاسخ می‌دهم.</p>
+              <div class="hero-ctas" style="justify-content:center;margin:0">
+                <a class="btn btn-primary" href="/portfolio">مشاهده نمونه‌کارها</a>
+                <button type="button" class="btn btn-outline" data-order-again>ثبت سفارش دیگر</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="order-side" aria-label="راهنمای سفارش">
+            <div class="summary-card">
+              <h3>چه چیزی دریافت می‌کنید؟</h3>
+              <div class="summary-row"><span>پاسخ اولیه</span><strong>کمتر از ۲۴ ساعت کاری</strong></div>
+              <div class="summary-row"><span>برآورد هزینه</span><strong>رایگان و شفاف</strong></div>
+              <div class="summary-row"><span>کد پیگیری</span><strong>اختصاصی برای هر سفارش</strong></div>
+              <div class="summary-row"><span>قرارداد و زمان‌بندی</span><strong>پس از تأیید شما</strong></div>
+            </div>
+            <div class="aside-card">
+              <h3>ترجیح می‌دهید مستقیم صحبت کنیم؟</h3>
+              <p style="font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:12px">از طریق تماس تلفنی یا تلگرام سریع‌تر پاسخ می‌گیرید.</p>
+              <div id="orderContacts" style="display:flex;flex-direction:column;gap:8px"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/tracker.js"></script>
+  <script src="/assets/js/site/common.js"></script>
+  <script src="/assets/js/site/order.js"></script>
+</body>
+</html>
