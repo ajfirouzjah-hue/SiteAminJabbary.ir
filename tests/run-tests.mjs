@@ -6,6 +6,8 @@ import { handle } from '../src/worker.js';
 import { createD1, applyMigrations } from '../scripts/d1-shim.mjs';
 import { hashPassword } from '../src/lib/password.js';
 import { renderMarkdown } from '../src/lib/markdown.js';
+import { renderBlocks, validateBlocks, blocksToPlain } from '../src/lib/blocks.js';
+import { brandCss, DEFAULT_BRAND, validateBrand } from '../src/lib/brand.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = 'http://localhost:8787';
@@ -37,7 +39,7 @@ const env = {
   ASSETS: {
     async fetch(request) {
       const p = new URL(request.url).pathname;
-      if (['/project.html', '/article.html', '/service.html'].includes(p)) {
+      if (['/project.html', '/article.html', '/service.html', '/product.html', '/page.html'].includes(p)) {
         return new Response('<!DOCTYPE html><html lang="fa"><head><!--PAGE_HEAD--></head><body>shell</body></html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
       }
       if (p === '/index.html' || p === '/') return new Response('<html>home</html>', { status: 200, headers: { 'Content-Type': 'text/html' } });
@@ -66,6 +68,7 @@ await group('سلامت و هدرهای امنیتی', async () => {
   const { res, data } = await api('GET', '/api/health');
   check(res.status === 200 && data.ok === true, 'GET /api/health پاسخ ۲۰۰ می‌دهد');
   check((res.headers.get('content-security-policy') || '').includes("script-src 'self'"), 'CSP سخت‌گیرانه تنظیم شده است');
+  check((res.headers.get('content-security-policy') || '').includes("media-src 'self' https:"), 'CSP پخش ویدئو و صدای https را مجاز می‌کند');
   check(res.headers.get('x-frame-options') === 'DENY', 'X-Frame-Options: DENY');
   check(res.headers.get('x-content-type-options') === 'nosniff', 'nosniff فعال است');
   const home = await handle(new Request(ORIGIN + '/'), env);
@@ -94,7 +97,7 @@ await group('محتوای عمومی (بذر اولیه)', async () => {
   check(articles.data.data.items.length === 2 && articles.data.data.total === 2, 'فهرست مقالات منتشرشده برگردانده می‌شود');
   check(articles.data.data.items[0].content === undefined, 'متن کامل در فهرست مقالات ارسال نمی‌شود');
   const art = await api('GET', '/api/public/articles/tarahi-ui-farsi');
-  check(art.data.data.article.contentHtml.includes('<h2>') && !art.data.data.article.contentHtml.includes('<h1>'), 'Markdown مقاله به HTML امن تبدیل شده و عنوان تکراری حذف شده است');
+  check(art.data.data.article.contentHtml.includes('blk-heading') && !art.data.data.article.contentHtml.includes('<h1'), 'محتوای بلوکی مقاله رندر می‌شود و عنوان تکراری ندارد');
   const art2 = await api('GET', '/api/public/articles/tarahi-ui-farsi');
   check(art2.data.data.article.views >= 2, 'شمارنده بازدید مقاله افزایش می‌یابد');
 
@@ -294,6 +297,185 @@ await group('Markdown امن', async () => {
   check(out.includes('<strong>بولد</strong>') && out.includes('<li>مورد ۱</li>'), 'قالب‌بندی Markdown کار می‌کند');
   const img = renderMarkdown('![عکس](https://example.com/a.jpg)');
   check(img.includes('<img src="https://example.com/a.jpg"'), 'تصویر مجاز رندر می‌شود');
+});
+
+await group('هویت برند و brand.css', async () => {
+  const cssRes = await handle(new Request(ORIGIN + '/brand.css'), env);
+  const css = await cssRes.text();
+  check(cssRes.status === 200 && (cssRes.headers.get('content-type') || '').includes('text/css'), 'brand.css با نوع text/css سرو می‌شود');
+  check(css.includes('--accent: #10b981') && css.includes("--font-sans: 'Vazirmatn'"), 'brand.css پیش‌فرض رنگ و فونت را دارد');
+  check((cssRes.headers.get('content-security-policy') || '').includes('default-src'), 'هدرهای امنیتی روی brand.css اعمال می‌شود');
+
+  const etag = cssRes.headers.get('etag');
+  const cached = await handle(new Request(ORIGIN + '/brand.css', { headers: { 'if-none-match': etag } }), env);
+  check(cached.status === 304, 'brand.css از ETag و پاسخ ۳۰۴ پشتیبانی می‌کند');
+
+  const custom = Object.assign({}, DEFAULT_BRAND, {
+    colors: Object.assign({}, DEFAULT_BRAND.colors, { accent: '#2563eb', accentStrong: '#1d4ed8', accent2: '#f97316', bgDark: '#0b1220' }),
+    typography: { fontBody: 'sahel', fontHeading: 'sahel', baseSize: 17, lineHeight: 1.9, headingWeight: 800, headingScale: 1.1, letterSpacing: 0.2 },
+    style: { radius: 20, container: 1240 }
+  });
+  const put = await api('PUT', '/api/cms/settings', { key: 'brand', value: custom }, { cookie, csrf });
+  check(put.res.status === 200, 'تنظیمات هویت برند ذخیره می‌شود');
+  const css2 = await (await handle(new Request(ORIGIN + '/brand.css'), env)).text();
+  check(css2.includes('--accent: #2563eb') && css2.includes("'Sahel'"), 'رنگ و فونت جدید در brand.css اعمال می‌شود');
+  check(css2.includes('--fs-base: 17px') && css2.includes('--lh-base: 1.9') && css2.includes('--heading-weight: 800'), 'اندازه فونت، ارتفاع خط و وزن تیتر اعمال می‌شود');
+  check(css2.includes('--radius-md: 20px') && css2.includes('--container: 1240px'), 'شعاع گوشه و عرض قالب اعمال می‌شود');
+  check(css2.includes('--fs-2xl: calc(2.1rem * 1.1)'), 'مقیاس تیترها اعمال می‌شود');
+
+  const withFont = Object.assign({}, custom, {
+    customFonts: [{ id: 'myfont', label: 'فونت سازمانی', url: 'https://example.com/font.woff2', boldUrl: 'https://example.com/font-bold.woff2' }],
+    typography: Object.assign({}, custom.typography, { fontHeading: 'custom:myfont' })
+  });
+  const putFont = await api('PUT', '/api/cms/settings', { key: 'brand', value: withFont }, { cookie, csrf });
+  const css3 = await (await handle(new Request(ORIGIN + '/brand.css'), env)).text();
+  check(putFont.res.status === 200 && css3.includes("@font-face{font-family:'CF-myfont'") && css3.includes("'CF-myfont'"), 'فونت سفارشی با @font-face و متغیر تیتر اعمال می‌شود');
+
+  const badColor = await api('PUT', '/api/cms/settings', { key: 'brand', value: { colors: { accent: 'red; body{display:none}' } } }, { cookie, csrf });
+  check(badColor.res.status === 422, 'رنگ نامعتبر رد می‌شود');
+  const badFont = await api('PUT', '/api/cms/settings', { key: 'brand', value: { customFonts: [{ id: 'x1', label: 'x', url: 'javascript:alert(1)' }] } }, { cookie, csrf });
+  check(badFont.res.status === 422, 'آدرس فونت نامعتبر رد می‌شود');
+  const v = validateBrand({ colors: { accent: '#abc' }, typography: { baseSize: 999 } });
+  check(v.ok && v.value.colors.accent === '#aabbcc' && v.value.typography.baseSize === 22, 'رنگ سه‌رقمی گسترش و مقادیر عددی محدود می‌شوند');
+  check(brandCss(DEFAULT_BRAND).includes("[data-theme='light']"), 'brand.css تم روشن را هم تولید می‌کند');
+
+  // بازگردانی برند پیش‌فرض برای تست‌های بعدی
+  await api('PUT', '/api/cms/settings', { key: 'brand', value: DEFAULT_BRAND }, { cookie, csrf });
+});
+
+await group('موتور محتوای بلوکی', async () => {
+  const all = [
+    { type: 'heading', level: 2, text: 'تیتر آزمایشی' },
+    { type: 'paragraph', text: 'متن با **بولد** و [لینک](https://example.com) و `کد`' },
+    { type: 'list', ordered: true, items: ['مورد یک', 'مورد دو'] },
+    { type: 'image', src: 'https://example.com/a.jpg', alt: 'عکس', caption: 'توضیح عکس' },
+    { type: 'table', caption: 'جدول', headers: ['ستون ۱', 'ستون ۲'], rows: [['الف', 'ب'], ['ج', 'د']] },
+    { type: 'link', label: 'لینک کارت', href: '/portfolio', description: 'توضیح' },
+    { type: 'link', label: 'دکمه', href: 'https://example.com', style: 'button' },
+    { type: 'video', src: 'https://example.com/v.mp4', poster: 'https://example.com/p.jpg', caption: 'ویدئو' },
+    { type: 'audio', src: 'https://example.com/a.mp3', title: 'موسیقی', caption: 'صدا' },
+    { type: 'quote', text: 'نقل قول', cite: 'منبع' },
+    { type: 'code', language: 'js', code: 'const a = 1 < 2;' },
+    { type: 'divider' },
+    { type: 'cta', title: 'عنوان', text: 'متن', buttonLabel: 'بزن', buttonHref: '/order' },
+    { type: 'file', href: 'https://example.com/f.pdf', label: 'فایل', description: 'توضیح فایل' }
+  ];
+  const vb = validateBlocks(all);
+  check(vb.ok && vb.value.length === all.length, 'همه انواع بلوک معتبر پذیرفته می‌شوند');
+  const html = renderBlocks(vb.value);
+  check(html.includes('<h2 class="blk-heading">تیتر آزمایشی</h2>'), 'تیتر با سطح درست رندر می‌شود');
+  check(html.includes('<strong>بولد</strong>') && html.includes('<a href="https://example.com" target="_blank" rel="noopener noreferrer">لینک</a>'), 'متن درون‌خطی و لینک امن رندر می‌شود');
+  check(html.includes('<ol class="blk-list">') && html.includes('<li>مورد یک</li>'), 'لیست ترتیبی رندر می‌شود');
+  check(html.includes('<img src="https://example.com/a.jpg"') && html.includes('<figcaption>توضیح عکس</figcaption>'), 'تصویر با alt و توضیح رندر می‌شود');
+  check(html.includes('<table class="blk-table">') && html.includes('<th scope="col">ستون ۱</th>') && html.includes('<td>ب</td>'), 'جدول با سرستون و سلول‌ها رندر می‌شود');
+  check(html.includes('class="blk-link-card"') && html.includes('class="btn btn-primary"'), 'لینک کارتی و دکمه‌ای رندر می‌شود');
+  check(html.includes('<video controls') && html.includes('poster="https://example.com/p.jpg"'), 'ویدئو با کنترل و پوستر رندر می‌شود');
+  check(html.includes('<audio controls') && html.includes('موسیقی'), 'پخش‌کننده صوتی با عنوان رندر می‌شود');
+  check(html.includes('<blockquote class="blk-quote">') && html.includes('<cite>منبع</cite>'), 'نقل‌قول رندر می‌شود');
+  check(html.includes('<pre class="blk-code">') && html.includes('const a = 1 &lt; 2;'), 'بلوک کد escape می‌شود');
+  check(html.includes('<hr class="blk-divider" />'), 'خط جداکننده رندر می‌شود');
+  check(html.includes('class="blk-cta"') && html.includes('href="/order"'), 'کادر دعوت به اقدام رندر می‌شود');
+  check(html.includes('class="blk-file"') && html.includes('download'), 'بلوک فایل قابل دانلود رندر می‌شود');
+  check(blocksToPlain(vb.value).includes('تیتر آزمایشی') && blocksToPlain(vb.value).includes('ستون ۱'), 'متن ساده برای جستجو تولید می‌شود');
+
+  const xss = renderBlocks(validateBlocks([{ type: 'paragraph', text: '<script>alert(1)</script> [بد](javascript:alert(2))' }]).value);
+  check(!xss.includes('<script>') && !xss.includes('javascript:'), 'کد مخرب در بلوک متن اجرا نمی‌شود');
+  const xssTable = renderBlocks(validateBlocks([{ type: 'table', headers: ['<b>h</b>'], rows: [['<img src=x onerror=alert(1)>']] }]).value);
+  check(!xssTable.includes('<img') && xssTable.includes('&lt;img'), 'سلول جدول escape می‌شود');
+
+  check(validateBlocks([{ type: 'image', src: 'javascript:alert(1)' }]).ok === false, 'تصویر با آدرس javascript رد می‌شود');
+  check(validateBlocks([{ type: 'video', src: 'data:text/html,<script>' }]).ok === false, 'ویدئوی data: رد می‌شود');
+  check(validateBlocks([{ type: 'audio', src: '//evil.example/a.mp3' }]).ok === false, 'آدرس پروتکل‌نسبی صوتی رد می‌شود');
+  check(validateBlocks([{ type: 'unknown' }]).ok === false, 'نوع بلوک ناشناخته رد می‌شود');
+  check(validateBlocks([{ type: 'heading', text: '' }]).ok === false, 'تیتر خالی رد می‌شود');
+  check(validateBlocks([{ type: 'table', headers: [], rows: [] }]).ok === false, 'جدول خالی رد می‌شود');
+  const tblNorm = validateBlocks([{ type: 'table', headers: ['a'], rows: [['1', '2']] }]);
+  check(tblNorm.ok && tblNorm.value[0].headers.length === 2 && tblNorm.value[0].rows[0][1] === '2', 'ستون‌های جدول ناهماهنگ تکمیل می‌شوند');
+});
+
+await group('محصولات (صفحه محصول)', async () => {
+  const list = await api('GET', '/api/public/products');
+  check(list.res.status === 200 && list.data.data.length === 2, 'فهرست محصولات منتشرشده برگردانده می‌شود');
+  check(list.data.data[0].blocks === undefined, 'بلوک‌ها در فهرست ارسال نمی‌شوند');
+  const det = await api('GET', '/api/public/products/karyar');
+  check(det.res.status === 200 && det.data.data.product.blocksHtml.includes('blk-cta'), 'صفحه محصول بلوک‌ها را به HTML تبدیل می‌کند');
+  check(det.data.data.product.views >= 1 && Array.isArray(det.data.data.related), 'بازدید محصول افزایش می‌یابد و محصولات مرتبط دارد');
+  const nf = await api('GET', '/api/public/products/nope');
+  check(nf.res.status === 404, 'محصول ناموجود ۴۰۴ می‌دهد');
+
+  const created = await api('POST', '/api/cms/products', {
+    title: 'محصول آزمایشی', slug: 'test-product', subtitle: 'زیرعنوان', category: 'template', price: 2500000,
+    features: ['ویژگی یک', 'ویژگی دو'], status: 'published', featured: true,
+    blocks: [{ type: 'heading', level: 2, text: 'معرفی' }, { type: 'paragraph', text: 'متن محصول آزمایشی' }]
+  }, { cookie, csrf });
+  check(created.res.status === 201 && created.data.slug === 'test-product', 'محصول جدید از پنل ساخته می‌شود');
+  const pub = await api('GET', '/api/public/products/test-product');
+  check(pub.res.status === 200 && pub.data.data.product.blocksHtml.includes('<h2 class="blk-heading">معرفی</h2>'), 'محصول جدید در سایت عمومی دیده می‌شود');
+  const upd = await api('PUT', '/api/cms/products/' + created.data.id, { status: 'draft', title: 'محصول پیش‌نویس' }, { cookie, csrf });
+  check(upd.res.status === 200, 'محصول ویرایش می‌شود');
+  const hidden = await api('GET', '/api/public/products/test-product');
+  check(hidden.res.status === 404, 'محصول پیش‌نویس در سایت عمومی دیده نمی‌شود');
+  const bad = await api('POST', '/api/cms/products', { title: 'x', ctaHref: 'javascript:alert(1)' }, { cookie, csrf });
+  check(bad.res.status === 422, 'محصول نامعتبر رد می‌شود');
+  const del = await api('DELETE', '/api/cms/products/' + created.data.id, undefined, { cookie, csrf });
+  check(del.res.status === 200, 'محصول حذف می‌شود');
+});
+
+await group('صفحات سفارشی', async () => {
+  const site = await api('GET', '/api/public/site');
+  check(Array.isArray(site.data.data.pages) && site.data.data.pages.some((p) => p.slug === 'terms') && site.data.data.pages.some((p) => p.slug === 'faq'), 'صفحات فوتر در تنظیمات عمومی برگردانده می‌شوند');
+  check(site.data.data.brand && site.data.data.brand.colors.accent, 'تنظیمات برند در API عمومی موجود است');
+  const pg = await api('GET', '/api/public/pages/terms');
+  check(pg.res.status === 200 && pg.data.data.page.blocksHtml.includes('blk-quote'), 'صفحه سفارشی با بلوک‌ها برگردانده می‌شود');
+  const nf = await api('GET', '/api/public/pages/unknown');
+  check(nf.res.status === 404, 'صفحه ناموجود ۴۰۴ می‌دهد');
+
+  const created = await api('POST', '/api/cms/pages', {
+    title: 'صفحه آزمایشی', slug: 'test-page', excerpt: 'خلاصه', status: 'published', showInFooter: true,
+    blocks: [{ type: 'paragraph', text: 'متن صفحه آزمایشی' }, { type: 'divider' }]
+  }, { cookie, csrf });
+  check(created.res.status === 201, 'صفحه جدید ساخته می‌شود');
+  const site2 = await api('GET', '/api/public/site');
+  check(site2.data.data.pages.some((p) => p.slug === 'test-page'), 'صفحه جدید با showInFooter در فوتر ظاهر می‌شود');
+  const upd = await api('PUT', '/api/cms/pages/' + created.data.id, { showInFooter: false, status: 'draft' }, { cookie, csrf });
+  const site3 = await api('GET', '/api/public/site');
+  check(upd.res.status === 200 && !site3.data.data.pages.some((p) => p.slug === 'test-page'), 'صفحه پیش‌نویس از فوتر حذف می‌شود');
+  const del = await api('DELETE', '/api/cms/pages/' + created.data.id, undefined, { cookie, csrf });
+  check(del.res.status === 200, 'صفحه حذف می‌شود');
+});
+
+await group('ویرایشگر بلوکی و صفحات پویا', async () => {
+  const noAuth = await api('POST', '/api/cms/preview', { blocks: [] });
+  check(noAuth.res.status === 401, 'پیش‌نمایش بدون نشست رد می‌شود');
+  const prev = await api('POST', '/api/cms/preview', { blocks: [{ type: 'paragraph', text: 'پیش‌نمایش **زنده**' }] }, { cookie, csrf });
+  check(prev.res.status === 200 && prev.data.html.includes('<strong>زنده</strong>'), 'پیش‌نمایش بلوک‌ها با رندرر سرور کار می‌کند');
+  const prevBad = await api('POST', '/api/cms/preview', { blocks: [{ type: 'image', src: 'javascript:alert(1)' }] }, { cookie, csrf });
+  check(prevBad.res.status === 422, 'بلوک نامعتبر در پیش‌نمایش رد می‌شود');
+
+  const art = await api('POST', '/api/cms/articles', {
+    title: 'مقاله بلوکی', slug: 'block-article', excerpt: 'خلاصه', category: 'web', status: 'published',
+    blocks: [{ type: 'heading', level: 2, text: 'بخش اول' }, { type: 'paragraph', text: 'واژه‌کلیدی‌منحصربه‌فرد در بلوک' }, { type: 'audio', src: 'https://example.com/a.mp3', title: 'پادکست' }]
+  }, { cookie, csrf });
+  check(art.res.status === 201, 'مقاله با محتوای بلوکی ساخته می‌شود');
+  const pubArt = await api('GET', '/api/public/articles/block-article');
+  check(pubArt.res.status === 200 && pubArt.data.data.article.contentHtml.includes('blk-audio') && pubArt.data.data.article.contentHtml.includes('بخش اول'), 'مقاله بلوکی در سایت با HTML امن رندر می‌شود');
+  const search = await api('GET', '/api/public/articles?q=' + encodeURIComponent('واژه‌کلیدی‌منحصربه‌فرد'));
+  check(search.data.data.items.some((a) => a.slug === 'block-article'), 'جستجوی مقاله متن بلوک‌ها را پیدا می‌کند');
+  const neither = await api('POST', '/api/cms/articles', { title: 'بدون محتوا', slug: 'empty-article' }, { cookie, csrf });
+  check(neither.res.status === 422, 'مقاله بدون بلوک و بدون متن رد می‌شود');
+  const badBlock = await api('POST', '/api/cms/articles', { title: 'بلوک بد', blocks: [{ type: 'video', src: 'javascript:x' }] }, { cookie, csrf });
+  check(badBlock.res.status === 422, 'مقاله با بلوک نامعتبر رد می‌شود');
+
+  const pPage = await handle(new Request(ORIGIN + '/pages/terms'), env);
+  const pBody = await pPage.text();
+  check(pPage.status === 200 && pBody.includes('WebPage') && pBody.includes('canonical'), 'مسیر /pages/:slug متادیتای صفحه را تزریق می‌کند');
+  const pProd = await handle(new Request(ORIGIN + '/products/karyar'), env);
+  const pProdBody = await pProd.text();
+  check(pProd.status === 200 && pProdBody.includes('"@type":"Product"'), 'مسیر /products/:slug متادیتای محصول و JSON-LD دارد');
+  const sm = await (await handle(new Request(ORIGIN + '/sitemap.xml'), env)).text();
+  check(sm.includes('/products/karyar') && sm.includes('/pages/terms') && sm.includes('/products/ui-kit'), 'سایت‌مپ محصولات و صفحات را دارد');
+  const brandCssRes = await handle(new Request(ORIGIN + '/brand.css'), env);
+  check((brandCssRes.headers.get('cache-control') || '').includes('must-revalidate'), 'brand.css با کش اعتبارسنجی مجدد سرو می‌شود');
 });
 
 console.log('\n──────────────────────────────────────────────');

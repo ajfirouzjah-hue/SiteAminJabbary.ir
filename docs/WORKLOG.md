@@ -1,4 +1,4 @@
-# WORKLOG — نسخه ۲.۰.۰ سایت امین جباری فیروزجاه (`amin-site-v2`)
+# WORKLOG — نسخه ۳.۰.۰ سایت امین جباری فیروزجاه (`amin-site-v3`)
 
 این فایل لاگ زنده‌ی کار است؛ در صورت توقف، با خواندن آن ادامه‌ی کار ممکن است.
 هر فاز فقط پس از تست و تایید کیفیت بسته شده است. رمزها و مقادیر حساس در این فایل نیستند.
@@ -7,65 +7,68 @@
 
 | فاز | عنوان | وضعیت |
 |---|---|---|
-| ۰ | بررسی پروژه، محیط و مخزن | ✅ تکمیل |
-| ۱ | معماری، اسکیمای D1، هسته Worker و احراز هویت | ✅ تکمیل (۷۶ تست موفق) |
-| ۲ | صفحات عمومی سایت + API عمومی | ✅ تکمیل (۱۰ صفحه + سایت‌مپ/RSS؛ تست مرورگر و فرم سفارش) |
-| ۳ | پنل مدیریت محتوا (CMS) | ✅ تکمیل (ورود، CRUD نمونه‌کار/مقاله/خدمت، تنظیمات؛ تست مرورگر) |
-| ۴ | پنل سرنخ‌ها و فروش (CRM متمایز) | ✅ تکمیل (داشبورد، کانبان، سفارش، پیام، اعضا، فروش، بازدیدکنندگان؛ تست مرورگر) |
-| ۵ | پیکربندی build و انتشار کلادفلر | ✅ تکمیل (build، wrangler dry-run، اجرای واقعی workerd + D1 محلی، مستندات) |
-| ۶ | تست جامع، امنیت و بازبینی کیفیت | ✅ تکمیل (تست‌ها، اسکن رمز، موبایل/دسکتاپ، هدرها) |
-| ۷ | انتقال به مخزن GitHub و push نهایی | ✅ تکمیل (کامیت `ef39083` روی `main`؛ کلون تازه تست و build شد) |
+| ۰ | بررسی و پایه‌گذاری نسخه ۳ (کپی از v2 + فونت ساحل) | ✅ تکمیل |
+| ۱ | هویت برند: lib/brand، brand.css پویا، اعتبارسنجی، تست | ✅ تکمیل |
+| ۲ | موتور بلوک‌ها: lib/blocks (۱۳ نوع)، رندر امن، تست | ✅ تکمیل |
+| ۳ | محصولات و صفحات سفارشی: مهاجرت 0003، API، صفحات عمومی، سئو | ✅ تکمیل |
+| ۴ | ویرایشگر بلوکی پنل + پیش‌نمایش سرور (مقاله/محصول/صفحه) | ✅ تکمیل (تست مرورگر) |
+| ۵ | بخش هویت برند در پنل + پیش‌نمایش زنده | ✅ تکمیل (تست مرورگر) |
+| ۶ | تست جامع، build، dry-run، workerd، موبایل | ✅ تکمیل (۱۴۶ تست موفق) |
+| ۷ | commit و push نسخه 3.0.0 به مخزن | ⏳ در حال انجام |
 
-## فاز ۰ — بررسی (تکمیل‌شده)
-- نسخه ۱ در `../amin-portfolio` دست‌نخورده می‌ماند؛ نسخه ۲ در پوشه مستقل `amin-site-v2`.
-- مخزن `ajfirouzjah-hue/SiteAminJabbary.ir` فقط `README.md` داشت (کامیت `2044a36`). اعتبارنامه GitHub در Git Credential Manager ذخیره است.
-- `node:sqlite` در Node 22.23 فعال است → شبیه‌ساز D1 برای اجرای محلی و تست. `wrangler 4.177` نصب شد (devDependency).
+## فاز ۰ — پایه‌گذاری (تکمیل‌شده)
+- نسخه ۲ در `../amin-site-v2` و نسخه ۱ در `../amin-portfolio` دست‌نخورده ماندند.
+- نسخه ۳ در پوشه مستقل `amin-site-v3` (package 3.0.0) از سورس v2 ساخته شد.
+- فونت ساحل (Sahel Regular/Bold/Black woff2) دانلود و به `public/assets/fonts` و `tokens.css` اضافه شد.
 
-## فاز ۱ — معماری و هسته (تکمیل‌شده)
-- `migrations/0001_schema.sql` (۱۳ جدول) و `0002_seed_content.sql` (تنظیمات واقعی، ۶ خدمت، ۶ نمونه‌کار، ۲ مقاله).
-- `scripts/d1-shim.mjs`، `scripts/dev-server.mjs`، `scripts/hash-password.mjs`، `src/lib/{http,auth,password,validate,markdown,pages,content}.js`، `src/api/{public,auth,cms,crm}.js`، `src/worker.js`.
-- تست: `tests/run-tests.mjs` — ۷۶ موفق، ۰ ناموفق.
+## فاز ۱ — هویت برند (تکمیل‌شده)
+- `src/lib/brand.js`: `DEFAULT_BRAND`، `FONT_LIBRARY` (وزیرمتن، ساحل)، `validateBrand`، `brandCss` (تولید @font-face سفارشی، متغیرهای رنگ/فونت/شعاع/عرض قالب، محاسبه رنگ‌های مشتق و کنتراست، تم روشن و تاریک، قواعد تیترها).
+- کلید `brand` به `SETTING_KEYS` (content و validate) اضافه شد؛ `validateSetting` برای brand از `validateBrand` استفاده می‌کند.
+- مسیر `GET /brand.css` در Worker با ETag/304 و `Cache-Control: must-revalidate`.
+- لینک `/brand.css` در همه صفحات عمومی (به‌جز admin/crm/login) بعد از `tokens.css`.
 
-## فاز ۲ — سایت عمومی (تکمیل‌شده)
-- صفحات: `index`, `portfolio`, `project`, `services`, `service`, `articles`, `article`, `order`, `about`, `contact` + `login`.
-- JS: `core/{utils,api,tracker}`, `site/{common,cards,home,portfolio,project,articles,article,services,service,order,about,contact}`.
-- تست مرورگر: همه صفحات بدون خطا؛ فرم سفارش کد `ORD-2027-0001` تولید کرد؛ متادیتای مقاله/نمونه‌کار و سایت‌مپ بررسی شد.
+## فاز ۲ — موتور بلوک‌ها (تکمیل‌شده)
+- `src/lib/blocks.js`: `validateBlocks`، `renderBlocks`، `blocksToPlain`، `inline` (بولد/ایتالیک/کد/لینک امن).
+- ۱۳ نوع: heading، paragraph، list، image، table، link، video، audio، quote، code، divider، cta، file.
+- همه متن‌ها escape؛ URLها با `safeUrl` محدود (https/نسبی/mailto برای لینک)؛ `javascript:`/`data:`/`//` رد می‌شوند.
+- CSP به‌روزرسانی شد: `media-src 'self' https:` برای پخش ویدئو/صدا.
 
-## فاز ۳ — مدیریت محتوا (تکمیل‌شده)
-- `public/admin.html`، `assets/css/{admin,cms}.css`، `assets/js/admin/admin.js`، `public/login.html`، `assets/js/panel/login.js`.
-- تست مرورگر: ورود، افزودن/حذف نمونه‌کار، ویرایشگر مقاله با پیش‌نمایش، ذخیره و بازگردانی تنظیمات هیرو.
+## فاز ۳ — محصولات و صفحات (تکمیل‌شده)
+- مهاجرت `0003_brand_and_blocks.sql`: `ALTER TABLE articles/services ADD COLUMN blocks`، جدول‌های `products` و `pages`، درج تنظیمات `brand`، تبدیل مقالات بذر به بلوک، بذر ۲ محصول و ۲ صفحه (قوانین، پرسش‌های متداول).
+- API عمومی: `products`، `products/:slug`، `pages/:slug`؛ `site` حالا `pages` فوتر و `brand` را هم برمی‌گرداند؛ مقاله/خدمت در صورت وجود بلوک از رندرر بلوکی استفاده می‌کنند.
+- CMS: مجموعه‌های `products` و `pages` + `POST /api/cms/preview`؛ `validateProduct`/`validatePage`؛ `overview` شمارش محصولات/صفحات.
+- Worker: مسیرهای `/products/:slug` و `/pages/:slug` با تزریق متادیتا و JSON-LD؛ سایت‌مپ شامل محصولات/صفحات.
+- فرانت‌اند: `products.html`، `product.html`، `page.html` + `products.js`، `product.js`، `page.js`؛ کارت محصول، بخش محصولات صفحه اصلی، لینک محصولات در هدر/فوتر و صفحات فوتر، استایل بلوک‌ها و محصولات در `pages.css`.
 
-## فاز ۴ — سرنخ‌ها و فروش (تکمیل‌شده)
-- `public/crm.html`، `assets/css/crm.css` (تم کهربایی/ناوبری افقی)، `assets/js/crm/crm.js`.
-- تست مرورگر: چرخش همه تب‌ها، تبدیل سرنخ به فروش (کانبان + ثبت فاکتور)، کشوی مسیر بازدیدکننده، مودال سفارش.
+## فاز ۴ — ویرایشگر بلوکی پنل (تکمیل‌شده)
+- `public/assets/js/admin/blocks-editor.js`: کارت هر بلوک با فیلدهای مخصوص نوع، جابه‌جایی بالا/پایین، کپی، حذف، افزودن بلوک از منوی نوع.
+- `admin.js`: `blockEditorHtml`/`setupBlockEditor` با پیش‌نمایش زنده از `POST /api/cms/preview` (دیبانس ۷۰۰ms + دکمه به‌روزرسانی)؛ ویرایشگر مقاله، محصول و صفحه بازنویسی شد.
+- تست مرورگر: ویرایش مقاله (۱۱ بلوک، ۶ بلوک پیش‌نمایش)، ویرایش محصول (۶ بلوک، پیش‌نمایش ۳)، ویرایش صفحه (۷ بلوک)، ساخت محصول جدید با دو بلوک از طریق UI و حذف آن؛ پیش‌نمایش روی workerd هم تست شد.
 
-## فاز ۵ — انتشار کلادفلر (تکمیل‌شده)
-- `wrangler.jsonc`: Worker `site-amin-jabbary`، Assets از `dist/public` با `run_worker_first: true`، D1 `amin-site-db`، vars نام مدیر.
-- `npm run build` → ۱۳ فایل HTML، ۲۸ دارایی نسخه‌گذاری‌شده، ۵۵۹KB.
-- `npx wrangler deploy --dry-run` موفق (Worker: ۹۱KB / gzip ۱۹.۸KB).
-- `npx wrangler d1 migrations apply amin-site-db --local` موفق؛ `wrangler dev` (workerd واقعی) بالا آمد و ورود، API، سفارش و هدرهای امنیتی روی پاسخ استاتیک هم تست شد.
-- مستندات: `README.md`، `docs/DEPLOY_CLOUDFLARE.md`، `CHANGELOG.md`.
+## فاز ۵ — بخش هویت برند در پنل (تکمیل‌شده)
+- `renderBrand` در `admin.js`: پیش‌نمایش زنده (کارت نمونه با رنگ/فونت/شعاع/مقیاس)، ۱۱ فیلد رنگ (color picker + hex)، انتخاب فونت متن/تیتر/وزن تیتر، اندازه پایه، ارتفاع خط، مقیاس تیتر، فاصله حروف، شعاع، عرض قالب، فونت‌های سفارشی (repeater).
+- ذخیره (`PUT /api/cms/settings` key=brand)، بازنشانی به پیش‌فرض با تایید؛ تست مرورگر: تغییر رنگ تاکیدی به #2563eb و فونت به ساحل و اندازه ۱۷px → brand.css به‌روزرسانی شد؛ بازنشانی → پیش‌فرض برگشت.
 
 ## فاز ۶ — تست و کیفیت (تکمیل‌شده)
-- ۷۶/۷۶ تست بک‌اند؛ اسکن رمز در سورس بدون یافته (رمز محلی فقط در `.dev.vars` که gitignore است).
-- QA مرورگر روی build واقعی (workerd): ۱۱ مسیر بدون خطا، بدون سرریز افقی؛ موبایل ۳۹۰px برای صفحه اصلی، سفارش، مقاله، مدیریت محتوا و CRM.
-- رفع سرریز ۳px پنل مدیریت در موبایل (`min-width: 0`).
+- `npm test`: ۱۴۶ موفق، ۰ ناموفق (شامل گروه‌های جدید: هویت برند، موتور بلوک‌ها، محصولات، صفحات سفارشی، ویرایشگر بلوکی و صفحات پویا).
+- `npm run build`: ۱۶ فایل HTML، ۳۲ دارایی نسخه‌گذاری‌شده، ۷۴۵KB.
+- `npx wrangler deploy --dry-run`: موفق (Worker ۱۳۴KB / gzip ۲۷.۵KB).
+- `wrangler d1 migrations apply --local`: اعمال افزایشی 0003 روی D1 موجود موفق؛ `wrangler dev` (workerd) بالا آمد؛ همه مسیرها ۲۰۰، CSP با media-src، ورود و پیش‌نمایش بلوک‌ها تست شد.
+- QA موبایل ۳۹۰px: رفع سرریز افقی صفحات دارای جدول بلوکی (گریدهای تک‌ستونی با minmax(0,1fr)).
 
-## فاز ۷ — مخزن (تکمیل‌شده)
-- [x] بازبینی فایل‌های قابل کامیت (۷۴ فایل؛ `.dev.vars`، `.dev-data`، `.wrangler`، `dist`، `node_modules` طبق `.gitignore` خارج شدند)
-- [x] اسکن رمز در فایل‌های مرحله‌بندی‌شده: بدون یافته
-- [x] commit و push به `https://github.com/ajfirouzjah-hue/SiteAminJabbary.ir` شاخه `main` — کامیت `ef39083` روی کامیت اولیه `2044a36`
-- [x] کلون تازه مخزن بررسی شد: بدون فایل ممنوعه/رمز، `npm test` → ۷۶ موفق، `npm run build` موفق
+## فاز ۷ — مخزن (در حال انجام)
+- [ ] بازبینی فایل‌های قابل کامیت (بدون `.dev.vars`، `.dev-data`، `.wrangler`، `dist`، `node_modules`)
+- [ ] commit نسخه 3.0.0 و push به `https://github.com/ajfirouzjah-hue/SiteAminJabbary.ir` (شاخه main)
+- [ ] کلون تازه: تست + build + اسکن رمز
 
 ## مراحل باقی‌مانده برای کاربر (اتصال به کلادفلر)
 1. `npx wrangler login`
-2. `npx wrangler d1 create amin-site-db` و جایگزینی `database_id` در `wrangler.jsonc`
-3. `npx wrangler d1 migrations apply amin-site-db --remote`
+2. `npx wrangler d1 create amin-site-db` (یا استفاده از همان D1 نسخه ۲) و جایگزینی `database_id` در `wrangler.jsonc`
+3. `npx wrangler d1 migrations apply amin-site-db --remote` (اگر D1 نسخه ۲ دارید فقط 0003 اعمال می‌شود)
 4. `npm run hash-password -- "رمز-قوی"` و `npx wrangler secret put ADMIN_PASSWORD_HASH`
-5. `npx wrangler deploy`
-6. اتصال دامنه `aminjabbary.ir` از بخش Domains & Routes
+5. `npm run build` و `npx wrangler deploy`
+6. اتصال دامنه `aminjabbary.ir` از Domains & Routes
 
 ## یادداشت‌های محلی (خارج از مخزن)
-- رمز محلی توسعه در `.dev.vars` است (در اولین اجرا تصادفی ساخته شد؛ قابل تغییر).
-- پایگاه داده محلی توسعه: `.dev-data/local.sqlite` — شامل یک سفارش آزمایشی و رویدادهای تست مرورگر (فقط محلی، در git نیست).
-- پایگاه داده محلی workerd: `.wrangler/state/v3/d1` — شامل یک سفارش آزمایشی (فقط محلی، در git نیست).
+- رمز محلی توسعه در `.dev.vars` است (در اولین اجرا تصادفی ساخته شد؛ در git نیست).
+- پایگاه داده محلی Node: `.dev-data/local.sqlite`؛ پایگاه داده محلی workerd: `.wrangler/state/v3/d1`.

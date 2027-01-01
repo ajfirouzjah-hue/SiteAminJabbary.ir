@@ -1,6 +1,6 @@
 /* کمک‌تابع‌های مشترک محتوا: خواندن تنظیمات، نگاشت ردیف‌های D1 به آبجکت API */
 
-export const SETTING_KEYS = ['site', 'hero', 'about', 'skills', 'software', 'process', 'form', 'categories', 'articleCategories', 'seo'];
+export const SETTING_KEYS = ['site', 'hero', 'about', 'skills', 'software', 'process', 'form', 'categories', 'articleCategories', 'seo', 'brand'];
 
 function parseJson(value, fallback) {
   try { return JSON.parse(value); } catch { return fallback; }
@@ -55,8 +55,38 @@ export function mapArticle(row, { list = false, html = '' } = {}) {
     base.readingMinutes = Math.max(1, Math.round(len / 900));
   } else {
     base.content = row.content;
+    base.blocks = parseJson(row.blocks || '[]', []);
     base.contentHtml = html;
     base.readingMinutes = Math.max(1, Math.round(String(row.content || '').length / 900));
+  }
+  return base;
+}
+
+export function mapProduct(row, { html = '', list = false } = {}) {
+  if (!row) return null;
+  const base = {
+    id: row.id, slug: row.slug, title: row.title, subtitle: row.subtitle, category: row.category,
+    price: row.price, priceLabel: row.price_label, cover: row.cover, icon: row.icon,
+    features: parseJson(row.features, []), ctaLabel: row.cta_label, ctaHref: row.cta_href,
+    status: row.status, featured: !!row.featured, sort: row.sort, views: row.views,
+    createdAt: row.created_at, updatedAt: row.updated_at
+  };
+  if (!list) {
+    base.blocks = parseJson(row.blocks || '[]', []);
+    base.blocksHtml = html;
+  }
+  return base;
+}
+
+export function mapPage(row, { html = '', list = false } = {}) {
+  if (!row) return null;
+  const base = {
+    id: row.id, slug: row.slug, title: row.title, excerpt: row.excerpt, status: row.status,
+    showInFooter: !!row.show_in_footer, sort: row.sort, createdAt: row.created_at, updatedAt: row.updated_at
+  };
+  if (!list) {
+    base.blocks = parseJson(row.blocks || '[]', []);
+    base.blocksHtml = html;
   }
   return base;
 }

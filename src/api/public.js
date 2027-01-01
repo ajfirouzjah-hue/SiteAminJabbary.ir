@@ -1,8 +1,9 @@
 /* API عمومی — محتوای سایت، فرم‌ها و رهگیری */
 import { json, readJson, HttpError, nowIso, newId, getIp, sameOrigin } from '../lib/http.js';
 import { enforceRateLimit, rateKey } from '../lib/auth.js';
-import { getSettings, mapProject, mapArticle, mapService } from '../lib/content.js';
+import { getSettings, mapProject, mapArticle, mapService, mapProduct, mapPage, parseTags } from '../lib/content.js';
 import { renderMarkdown } from '../lib/markdown.js';
+import { renderBlocks, blocksToPlain } from '../lib/blocks.js';
 import {
   validateContact, validateMember, validateOrder, validateTrack, cleanText
 } from '../lib/validate.js';
@@ -13,7 +14,23 @@ function parseJsonField(value, fallback) {
 
 export async function site(request, env) {
   const settings = await getSettings(env.DB);
-  return json({ ok: true, data: settings });
+  const pages = await env.DB.prepare(
+    "SELECT slug, title FROM pages WHERE status = 'published' AND show_in_footer = 1 ORDER BY sort ASC, created_at ASC"
+  ).all();
+  return json({ ok: true, data: Object.assign({}, settings, { pages: pages.results || [] }) });
+}
+
+/* محتوای بلوکی در اولویت است؛ در نبود بلوک، متن Markdown قدیمی رندر می‌شود */
+function articleHtml(row) {
+  const blocks = parseTags(row.blocks || '[]');
+  if (Array.isArray(blocks) && blocks.length) return renderBlocks(blocks);
+  return renderMarkdown(String(row.content || '').replace(/^\s*#\s+[^\n]*\n+/, ''));
+}
+
+function serviceHtml(row) {
+  const blocks = parseTags(row.blocks || '[]');
+  if (Array.isArray(blocks) && blocks.length) return renderBlocks(blocks);
+  return renderMarkdown(row.description || '');
 }
 
 export async function listProjects(request, env, url) {
@@ -75,15 +92,47 @@ export async function getArticle(request, env, slug) {
     "SELECT id, slug, title, excerpt, cover, category, tags, status, featured, views, published_at, created_at, updated_at, LENGTH(content) AS content_length " +
     "FROM articles WHERE status = 'published' AND category = ? AND id != ? ORDER BY published_at DESC LIMIT 3"
   ).bind(row.category, row.id).all();
-  // عنوان مقاله در هدر صفحه نمایش داده می‌شود؛ H1 ابتدای متن حذف می‌شود تا تکرار نشود
-  const contentMd = String(row.content || '').replace(/^\s*#\s+[^\n]*\n+/, '');
   return json({
     ok: true,
     data: {
-      article: mapArticle(Object.assign({}, row, { content: contentMd }), { html: renderMarkdown(contentMd) }),
+      article: mapArticle(row, { html: articleHtml(row) }),
       related: (related.results || []).map((r) => mapArticle(r, { list: true }))
     }
   });
+}
+
+/* ---------- محصولات ---------- */
+export async function listProducts(request, env) {
+  const rows = await env.DB.prepare(
+    "SELECT id, slug, title, subtitle, category, price, price_label, cover, icon, features, cta_label, cta_href, status, featured, sort, views, created_at, updated_at FROM products WHERE status = 'published' ORDER BY sort ASC, created_at DESC"
+  ).all();
+  return json({ ok: true, data: (rows.results || []).map((r) => mapProduct(r, { list: true })) });
+}
+
+export async function getProduct(request, env, slug) {
+  const row = await env.DB.prepare("SELECT * FROM products WHERE slug = ? AND status = 'published'").bind(slug).first();
+  if (!row) throw new HttpError(404, 'محصول مورد نظر پیدا نشد.');
+  await env.DB.prepare('UPDATE products SET views = views + 1 WHERE id = ?').bind(row.id).run();
+  row.views = (Number(row.views) || 0) + 1;
+  const related = await env.DB.prepare(
+    "SELECT id, slug, title, subtitle, category, price, price_label, cover, icon, features, cta_label, cta_href, status, featured, sort, views, created_at, updated_at FROM products WHERE status = 'published' AND id != ? ORDER BY sort ASC LIMIT 3"
+  ).bind(row.id).all();
+  const blocks = parseTags(row.blocks || '[]');
+  return json({
+    ok: true,
+    data: {
+      product: mapProduct(row, { html: renderBlocks(blocks) }),
+      related: (related.results || []).map((r) => mapProduct(r, { list: true }))
+    }
+  });
+}
+
+/* ---------- صفحات سفارشی ---------- */
+export async function getPage(request, env, slug) {
+  const row = await env.DB.prepare("SELECT * FROM pages WHERE slug = ? AND status = 'published'").bind(slug).first();
+  if (!row) throw new HttpError(404, 'صفحه مورد نظر پیدا نشد.');
+  const blocks = parseTags(row.blocks || '[]');
+  return json({ ok: true, data: { page: mapPage(row, { html: renderBlocks(blocks) }) } });
 }
 
 export async function listServices(request, env) {
@@ -95,10 +144,11 @@ export async function getService(request, env, slug) {
   const row = await env.DB.prepare('SELECT * FROM services WHERE slug = ? AND published = 1').bind(slug).first();
   if (!row) throw new HttpError(404, 'خدمت مورد نظر پیدا نشد.');
   const others = await env.DB.prepare('SELECT * FROM services WHERE published = 1 AND id != ? ORDER BY sort ASC LIMIT 4').bind(row.id).all();
+  const blocks = parseTags(row.blocks || '[]');
   return json({
     ok: true,
     data: {
-      service: mapService(Object.assign({}, row, { description_html: renderMarkdown(row.description) }), true),
+      service: mapService(Object.assign({}, row, { description_html: serviceHtml(row), blocks }), true),
       others: (others.results || []).map((r) => mapService(r, false))
     }
   });

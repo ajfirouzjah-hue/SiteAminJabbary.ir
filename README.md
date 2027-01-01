@@ -1,154 +1,162 @@
-# سایت امین جباری فیروزجاه — نسخه ۲.۰.۰
+# سایت امین جباری فیروزجاه — نسخه ۳.۰.۰
 
-وب‌سایت چندصفحه‌ای حرفه‌ای + پنل مدیریت محتوا (CMS) + سیستم مستقل «سرنخ‌ها و فروش» (CRM)، ساخته‌شده برای اجرا روی **Cloudflare Workers + D1** بدون هیچ حالت نمایشی یا داده دمو.
+وب‌سایت چندصفحه‌ای + **هویت برند و تایپوگرافی ساختاریافته** + **ویرایشگر بلوکی محتوا** (متن، تیتر، لیست، جدول، تصویر، لینک، ویدئو، صدا/موسیقی، نقل‌قول، کد، فایل و کادر دعوت به اقدام) + پنل مدیریت محتوا (CMS) + سیستم مستقل «سرنخ‌ها و فروش» (CRM)، آماده اجرا روی **Cloudflare Workers + D1** بدون هیچ حالت نمایشی.
 
-> نسخه قبلی در پوشه `../amin-portfolio` دست‌نخورده باقی مانده است؛ این نسخه در پوشه مستقل `amin-site-v2` توسعه داده شده و نسخه‌های بعدی نیز باید پوشه و نسخه جداگانه داشته باشند.
+> نسخه ۲.۰.۰ در پوشه `../amin-site-v2` و نسخه ۱ در `../amin-portfolio` دست‌نخورده باقی مانده‌اند. هر نسخه پوشه و شماره نسخه مستقل دارد.
 
 ---
 
-## ۱) معماری در یک نگاه
+## ۱) معماری
 
 ```
-amin-site-v2/
+amin-site-v3/
 ├─ public/                     فایل‌های استاتیک (سورس فرانت‌اند)
-│  ├─ index.html               صفحه اصلی (هیرو، نمونه‌کارهای شاخص، خدمات، مقالات، CTA)
-│  ├─ portfolio.html           فهرست نمونه‌کارها + فیلتر دسته
-│  ├─ project.html             قالب صفحه /portfolio/:slug (متادیتا را Worker تزریق می‌کند)
-│  ├─ services.html            فهرست خدمات + روند کار
-│  ├─ service.html             قالب صفحه /services/:slug
-│  ├─ articles.html            فهرست مقالات + جستجو + فیلتر + بارگذاری بیشتر
-│  ├─ article.html             قالب صفحه /articles/:slug
-│  ├─ order.html               فرم حرفه‌ای ثبت سفارش (کد پیگیری یکتا)
-│  ├─ about.html               درباره من (متن، آمار، ارزش‌ها، مهارت‌ها، روند کار)
-│  ├─ contact.html             تماس با من + فرم پیام + عضویت خبرنامه
-│  ├─ login.html               ورود مدیر
-│  ├─ admin.html               پنل «مدیریت محتوا» (CMS)
-│  ├─ crm.html                 پنل «سرنخ‌ها و فروش» (CRM — کاملاً متمایز)
+│  ├─ index.html               صفحه اصلی (هیرو، نمونه‌کار شاخص، خدمات، محصولات، مقالات، CTA)
+│  ├─ portfolio.html · project.html        فهرست و صفحه /portfolio/:slug
+│  ├─ services.html · service.html         فهرست و صفحه /services/:slug
+│  ├─ products.html · product.html         فهرست و صفحه محصول /products/:slug   ← جدید
+│  ├─ articles.html · article.html         فهرست و صفحه /articles/:slug
+│  ├─ page.html                            صفحه سفارشی /pages/:slug             ← جدید
+│  ├─ order.html · about.html · contact.html
+│  ├─ login.html · admin.html (CMS) · crm.html (CRM مستقل)
 │  └─ assets/{css,js,fonts,img}
 ├─ src/
-│  ├─ worker.js                نقطه ورود Worker: مسیریاب API، صفحات پویا، sitemap/robots/rss، سرو ASSETS
-│  ├─ lib/                     http، auth، validate، markdown، pages، content، password
-│  └─ api/                     public.js، auth.js، cms.js، crm.js
+│  ├─ worker.js                مسیریاب: API، صفحات پویا + متادیتای SEO، brand.css، sitemap/robots/rss، ASSETS
+│  ├─ lib/
+│  │  ├─ brand.js              هویت برند: اعتبارسنجی رنگ/فونت/استایل + تولید brand.css
+│  │  ├─ blocks.js             موتور بلوک‌ها: اعتبارسنجی، رندر HTML امن، متن ساده
+│  │  ├─ validate.js · content.js · http.js · auth.js · markdown.js · pages.js · password.js
+│  └─ api/                     public.js · auth.js · cms.js · crm.js
 ├─ migrations/
-│  ├─ 0001_schema.sql          اسکیمای D1 (settings, projects, articles, services, orders, leads, messages, members, sales, events, sessions, rate_limits, login_locks)
-│  └─ 0002_seed_content.sql    محتوای واقعی اولیه (تنظیمات، ۶ خدمت، ۶ نمونه‌کار، ۲ مقاله)
-├─ scripts/
-│  ├─ build.mjs                ساخت dist/public + نسخه‌گذاری هش‌دار CSS/JS
-│  ├─ dev-server.mjs           اجرای همان Worker روی Node با شبیه‌ساز D1 (node:sqlite)
-│  ├─ d1-shim.mjs              شبیه‌ساز D1 برای محیط محلی و تست
-│  ├─ hash-password.mjs        ساخت هش PBKDF2 برای رمز مدیر
-│  └─ reset-db.mjs             پاک‌کردن پایگاه داده محلی
-├─ tests/run-tests.mjs         ۷۶ تست خودکار بک‌اند (API، امنیت، CMS، CRM، Markdown)
-├─ wrangler.jsonc              پیکربندی Cloudflare Workers + Assets + D1
-├─ docs/WORKLOG.md             لاگ زنده فازها و وضعیت کار
-├─ docs/DEPLOY_CLOUDFLARE.md   راهنمای گام‌به‌گام انتشار
-├─ .dev.vars.example           نمونه متغیرهای محلی (فایل واقعی .dev.vars در git نیست)
-└─ package.json
+│  ├─ 0001_schema.sql          اسکیمای پایه (نسخه ۲)
+│  ├─ 0002_seed_content.sql    محتوای واقعی اولیه (نسخه ۲)
+│  └─ 0003_brand_and_blocks.sql  ← جدید: ستون blocks، جدول‌های products و pages، تنظیمات brand، بذر محصولات/صفحات و تبدیل مقالات به بلوک
+├─ scripts/                    build · dev-server · d1-shim · hash-password · reset-db
+├─ tests/run-tests.mjs         ۱۴۶ تست خودکار (API، امنیت، برند، بلوک‌ها، محصولات، صفحات، CMS، CRM)
+├─ wrangler.jsonc              Workers + Assets (run_worker_first) + D1
+├─ docs/WORKLOG.md · docs/DEPLOY_CLOUDFLARE.md
+└─ package.json (v3.0.0)
 ```
 
-**جریان کار:** مرورگر → Worker (`src/worker.js`) → API یا ASSETS. Worker برای صفحات `/portfolio/:slug`، `/articles/:slug`، `/services/:slug` قالب را از ASSETS می‌گیرد و متادیتای SEO (title، description، canonical، OG، JSON-LD) را از D1 تزریق می‌کند. همه درخواست‌ها از Worker عبور می‌کنند (`run_worker_first: true`) تا CSP و هدرهای امنیتی روی پاسخ‌های استاتیک هم اعمال شود.
+**جریان:** مرورگر → Worker → API یا ASSETS. `brand.css` به‌صورت پویا از تنظیمات `brand` در D1 ساخته می‌شود و در همه صفحات عمومی بعد از `tokens.css` لینک شده است. محتوای مقاله/محصول/صفحه به‌صورت JSON بلوکی در D1 ذخیره و در سرور به HTML امن تبدیل می‌شود؛ پیش‌نمایش پنل هم از همان رندرر سرور استفاده می‌کند.
 
-**تفکیک کامل دو پنل:**
-- `admin.html` (مدیریت محتوا): نمونه‌کارها، مقالات (ویرایشگر Markdown با پیش‌نمایش زنده)، خدمات، تنظیمات سایت (اطلاعات تماس، هیرو، درباره من، مهارت‌ها/روند، فرم‌ها/دسته‌ها، سئو). تم زمردی، نوار کناری راست.
-- `crm.html` (سرنخ‌ها و فروش): داشبورد فروش، قیف سرنخ‌ها (کانبان ۶ مرحله‌ای)، سفارش‌ها، پیام‌ها، اعضا، فروش، بازدیدکنندگان با مسیر پیمایش. تم کهربایی، ناوبری افقی بالا، API و جدول‌های جدا (`/api/crm/*`).
-- ورود مشترک از `login.html`؛ نشست و CSRF مشترک است اما داده‌ها و منطق دو بخش کاملاً جدا هستند.
+**تفکیک پنل‌ها:** `admin.html` (مدیریت محتوا: نمونه‌کار، مقالات، خدمات، محصولات، صفحات سفارشی، هویت برند، تنظیمات — تم زمردی) و `crm.html` (سرنخ‌ها، سفارش‌ها، پیام‌ها، اعضا، فروش، بازدیدکنندگان — تم کهربایی، API جدا `/api/crm/*`).
 
 ---
 
 ## ۲) اجرای محلی
 
-پیش‌نیاز: Node.js ۲۲ به بالا (برای `node:sqlite`).
+پیش‌نیاز: Node.js 22+.
 
 ```bash
-npm install          # فقط wrangler (ابزار انتشار) را نصب می‌کند
+npm install
 npm run dev          # http://127.0.0.1:8787
 ```
 
-- در اولین اجرا فایل `.dev.vars` با یک **رمز تصادفی** ساخته می‌شود و در کنسول چاپ می‌شود (این فایل در git نیست). نام کاربری `admin` است. رمز را می‌توانید در `.dev.vars` تغییر دهید (مقدار `ADMIN_PASSWORD`).
-- آدرس‌ها: سایت `/`، مدیریت محتوا `/admin`، سرنخ‌ها و فروش `/crm`، ورود `/login`.
-- پایگاه داده محلی: `.dev-data/local.sqlite` (با `npm run db:reset` پاک و با اجرای بعدی از نو ساخته می‌شود).
+- در اولین اجرا `.dev.vars` با یک **رمز تصادفی** ساخته و در کنسول چاپ می‌شود (در git نیست). نام کاربری `admin`.
+- آدرس‌ها: `/` سایت، `/admin` مدیریت محتوا، `/crm` سرنخ‌ها و فروش، `/login` ورود.
+- پایگاه داده محلی: `.dev-data/local.sqlite` (پاک‌سازی: `npm run db:reset`).
 
 **اجرای محیط واقعی کلادفلر به‌صورت محلی:**
-
 ```bash
 npm run build
 npx wrangler d1 migrations apply amin-site-db --local
-npm run preview      # build + wrangler dev (workerd + D1 محلی)
+npm run hash-password -- "رمز-قوی"        # خروجی pbkdf2$... را در .dev.vars به‌عنوان ADMIN_PASSWORD_HASH بگذارید
+npm run preview                            # build + wrangler dev (workerd + D1 محلی)
 ```
-برای `wrangler dev` باید در `.dev.vars` مقدار `ADMIN_PASSWORD_HASH` وجود داشته باشد:
-```bash
-npm run hash-password -- "رمز-قوی-شما"   # خروجی pbkdf2$... را در .dev.vars بگذارید
-```
+
+**تست:** `npm test` (۱۴۶ تست) · `npm run build` · `npx wrangler deploy --dry-run`.
 
 ---
 
-## ۳) تست و کیفیت
+## ۳) هویت برند و تایپوگرافی (`/admin` → هویت برند)
 
-```bash
-npm test             # ۷۶ تست بک‌اند (API عمومی، فرم‌ها، رهگیری، محدودیت نرخ، احراز هویت، CMS، CRM، Markdown امن)
-npm run build        # ساخت خروجی dist/public + بررسی فایل‌های الزامی + نسخه‌گذاری هش دارایی‌ها
-npx wrangler deploy --dry-run   # اعتبارسنجی پیکربندی Worker/Assets/D1 بدون انتشار
-```
+تنظیمات در کلید `brand` جدول `settings` ذخیره و از طریق `/brand.css` روی سایت اعمال می‌شود:
+
+- **رنگ‌ها:** رنگ تاکیدی اصلی، تاکیدی تیره (هاور)، رنگ مکمل + رنگ‌های تم تاریک (پس‌زمینه، سطح کارت، سطح دوم، متن) و تم روشن (۴ رنگ). رنگ‌های مشتق مثل `--accent-soft`، `--text-muted`، `--surface-3` و کنتراست دکمه به‌صورت خودکار محاسبه می‌شوند.
+- **تایپوگرافی:** فونت متن و فونت تیتر از کتابخانه فونت (وزیرمتن، ساحل + فونت‌های سفارشی)، اندازه متن پایه (۱۲–۲۲px)، ارتفاع خط (۱٫۴–۲٫۴)، ضخامت تیتر (۶۰۰–۹۰۰)، مقیاس تیترها (۰٫۸–۱٫۴) و فاصله حروف تیتر.
+- **استایل‌های پایه:** شعاع گوشه‌ها (۰–۳۲px) و عرض قالب (۹۶۰–۱۴۴۰px).
+- **فونت سفارشی:** افزودن فونت با شناسه، نام نمایشی و آدرس فایل woff2 (https یا `/assets/…`).
+- **پیش‌نمایش زنده** قبل از ذخیره + بازنشانی به پیش‌فرض. خروجی با ETag و `must-revalidate` سرو می‌شود.
 
 ---
 
-## ۴) امنیت
+## ۴) ویرایشگر بلوکی محتوا (مقاله، محصول، صفحه سفارشی)
+
+در `/admin` → مقالات / محصولات / صفحات سفارشی، هر محتوا از چند **بلوک** ساخته می‌شود. هر بلوک کارت مستقل دارد (جابه‌جایی بالا/پایین، کپی، حذف) و پیش‌نمایش زنده با رندرر واقعی سرور نمایش داده می‌شود.
+
+| نوع بلوک | فیلدها | خروجی |
+|---|---|---|
+| تیتر | سطح (H2/H3/H4)، متن | `<h2 class="blk-heading">` |
+| پاراگراف | متن با **بولد**، *ایتالیک*، `کد`، [لینک](url) | `<p class="blk-p">` |
+| لیست | شماره‌دار یا نقطه‌ای، هر خط یک مورد | `<ul>/<ol class="blk-list">` |
+| تصویر | آدرس، alt، توضیح | `<figure class="blk-figure">` با `loading="lazy"` |
+| جدول | عنوان، سرستون‌ها (کاما)، سطرها (هر خط یک سطر با `|`) | جدول واکنش‌گرا با اسکرول افقی |
+| لینک | عنوان، آدرس، توضیح، حالت کارت/دکمه | کارت لینک یا دکمه |
+| ویدئو | آدرس mp4/webm، پوستر، توضیح | `<video controls>` |
+| صدا / موسیقی | آدرس mp3/ogg/wav، عنوان، توضیح | `<audio controls>` |
+| نقل‌قول | متن، منبع | `<blockquote class="blk-quote">` |
+| کد | زبان، کد | `<pre class="blk-code">` (escape کامل) |
+| خط جداکننده | — | `<hr class="blk-divider">` |
+| کادر دعوت به اقدام | عنوان، متن، دکمه، لینک | کادر CTA با دکمه |
+| فایل | آدرس، عنوان، توضیح | لینک دانلود |
+
+**اعتبارسنجی و امنیت بلوک‌ها (سمت سرور):** حداکثر ۱۰۰ بلوک؛ آدرس‌های مجاز فقط `https://`، `/` نسبی، `mailto:` (برای لینک) و `#`؛ `javascript:`، `data:` و `//` رد می‌شوند؛ همه متن‌ها escape می‌شوند؛ HTML خام پذیرفته نمی‌شود. متن ساده بلوک‌ها برای جستجو و زمان مطالعه در ستون `content` ذخیره می‌شود.
+
+**محصول:** عنوان، زیرعنوان، دسته، قیمت (صفر = استعلامی با برچسب دلخواه)، کاور، آیکون، امکانات، متن دکمه و لینک، وضعیت انتشار، ویژه، ترتیب + محتوای بلوکی. صفحه عمومی: `/products` و `/products/:slug` (با JSON-LD Product و محصولات مرتبط).
+
+**صفحه سفارشی:** عنوان، نامک، توضیح، محتوای بلوکی، وضعیت، نمایش در فوتر، ترتیب. صفحه عمومی: `/pages/:slug`.
+
+> خدمات همچنان با ویرایشگر Markdown (متن ساده) مدیریت می‌شوند؛ اگر برای خدمتی بلوک ذخیره شود، رندر بلوکی در اولویت است.
+
+---
+
+## ۵) امنیت
 
 | موضوع | پیاده‌سازی |
 |---|---|
-| XSS | escape همه خروجی‌ها در فرانت‌اند و رندر Markdown امن در سرور (HTML خام پذیرفته نمی‌شود)؛ CSP سخت‌گیرانه `script-src 'self'` روی همه پاسخ‌ها |
-| CSRF | کوکی نشست `HttpOnly; SameSite=Strict` + هدر `X-CSRF-Token` برای همه نوشتن‌ها + بررسی `Origin` |
-| رمز عبور | PBKDF2-SHA256 (۱۰۰٬۰۰۰ تکرار، نمک تصادفی) با مقایسه زمان‌ثابت؛ رمز فقط به‌صورت هش در Secret کلادفلر |
-| Brute force | محدودیت نرخ در D1 برای ورود/تماس/عضویت/سفارش/رهگیری + قفل ۱۵ دقیقه‌ای پس از ۵ تلاش ناموفق |
-| ورودی‌ها | اعتبارسنجی و پاک‌سازی سمت سرور در `src/lib/validate.js` (طول، الگو، enum، URL امن، مبلغ) |
-| تله ربات | فیلد honeypot در فرم‌های تماس/عضویت/سفارش |
-| Path Traversal | مسیرها با resolve محدود به پوشه assets؛ فایل‌های پنهان و `server/` مسدود |
-| هدرها | CSP، `X-Frame-Options: DENY`، `nosniff`، `Referrer-Policy`، `Permissions-Policy`، COOP/CORP، HSTS در HTTPS |
-| نشست | توکن تصادفی ۲۵۶ بیتی؛ در D1 فقط SHA-256 توکن ذخیره می‌شود؛ انقضای ۸ ساعته |
-| داده حساس | `.dev.vars`، `.dev-data/`، `.wrangler/`، `dist/` و `node_modules/` در `.gitignore`؛ هیچ رمزی در مخزن نیست |
+| XSS | escape همه خروجی‌ها؛ رندر امن بلوک‌ها و Markdown؛ CSP سخت‌گیرانه (`script-src 'self'`، `media-src 'self' https:`، `img-src 'self' data: https:`) روی همه پاسخ‌ها از جمله فایل‌های استاتیک |
+| CSRF | کوکی `HttpOnly; SameSite=Strict` + هدر `X-CSRF-Token` + بررسی `Origin` |
+| رمز عبور | PBKDF2-SHA256 (۱۰۰٬۰۰۰ تکرار) با مقایسه زمان‌ثابت؛ فقط هش در Secret |
+| Brute force | محدودیت نرخ در D1 + قفل ۱۵ دقیقه‌ای پس از ۵ تلاش ناموفق |
+| ورودی‌ها | اعتبارسنجی سرور در `src/lib/validate.js`، `blocks.js` و `brand.js` (طول، الگو، enum، رنگ hex، عدد محدود، URL امن) |
+| تله ربات | honeypot در فرم‌های تماس/عضویت/سفارش |
+| هدرها | CSP، `X-Frame-Options: DENY`، `nosniff`، `Referrer-Policy`، `Permissions-Policy`، COOP/CORP، HSTS |
+| اسرار | `.dev.vars`، `.dev-data/`، `.wrangler/`، `dist/`، `node_modules/` در `.gitignore`؛ هیچ رمزی در مخزن نیست |
 
 ---
 
-## ۵) افزودن یا حذف محتوا
+## ۶) APIهای جدید نسخه ۳
 
-همه محتوا از پنل `/admin` مدیریت می‌شود (نیازی به دست‌زدن به کد نیست):
-
-- **نمونه‌کار**: افزودن/ویرایش/حذف، تعیین دسته، تصویر، گرادیان، آیکون، شاخص/منتشرشده، ترتیب. حذف پروژه بلافاصله از `/portfolio` و سایت‌مپ حذف می‌شود.
-- **مقاله**: نوشتن با Markdown (عنوان، بولد، لیست، لینک، نقل‌قول، کد) + پیش‌نمایش زنده، پیش‌نویس/منتشرشده، برچسب، کاور، مقاله ویژه. انتشار مقاله آن را در `/articles`، RSS و سایت‌مپ قرار می‌دهد.
-- **خدمت**: شرح کامل Markdown، ویژگی‌ها، قیمت پایه، مدت، آیکون، ترتیب.
-- **تنظیمات سایت**: اطلاعات تماس (تکرارشونده)، هیرو و آمار، درباره من، مهارت‌ها/نرم‌افزارها/روند کار، گزینه‌های فرم و دسته‌ها، سئو.
-
-> برای افزودن یک نمونه‌کار جدید از پنل: مدیریت محتوا → نمونه‌کارها → «افزودن نمونه‌کار». نامک (slug) خالی را خودکار از عنوان می‌سازد و در صورت تکراری بودن شماره اضافه می‌کند.
+| متد و مسیر | توضیح |
+|---|---|
+| `GET /brand.css` | استایل پویا از تنظیمات برند (ETag/304) |
+| `GET /api/public/products` · `/api/public/products/:slug` | فهرست و جزئیات محصول (با `blocksHtml` و محصولات مرتبط) |
+| `GET /api/public/pages/:slug` | صفحه سفارشی منتشرشده |
+| `POST /api/cms/preview` | پیش‌نمایش بلوک‌ها با رندرر سرور (نیازمند نشست + CSRF) |
+| `GET/POST/PUT/DELETE /api/cms/products` · `/api/cms/pages` | مدیریت محصولات و صفحات |
+| `PUT /api/cms/settings` با `key: "brand"` | ذخیره هویت برند |
 
 ---
 
-## ۶) انتشار روی کلادفلر
+## ۷) انتشار روی کلادفلر
 
-راهنمای کامل و گام‌به‌گام: [`docs/DEPLOY_CLOUDFLARE.md`](docs/DEPLOY_CLOUDFLARE.md)
+راهنمای کامل: [`docs/DEPLOY_CLOUDFLARE.md`](docs/DEPLOY_CLOUDFLARE.md)
 
-خلاصه:
 ```bash
 npx wrangler login
 npx wrangler d1 create amin-site-db          # database_id را در wrangler.jsonc جایگزین کنید
 npm run build
-npx wrangler d1 migrations apply amin-site-db --remote
-npm run hash-password -- "رمز-قوی-مدیر"      # خروجی را به‌صورت Secret ثبت کنید
+npx wrangler d1 migrations apply amin-site-db --remote   # 0001 تا 0003
+npm run hash-password -- "رمز-قوی-مدیر"
 npx wrangler secret put ADMIN_PASSWORD_HASH
 npx wrangler deploy
 ```
-سپس دامنه `aminjabbary.ir` (و `www`) را در بخش Domains & Routes پروژه Worker متصل کنید.
+
+> اگر نسخه ۲ را قبلاً روی D1 مستقر کرده‌اید، فقط مهاجرت `0003_brand_and_blocks.sql` به‌صورت خودکار اعمال می‌شود و داده‌های موجود حفظ می‌شوند.
 
 ---
 
-## ۷) نگهداری
+## ۸) وضعیت کار
 
-- **بازسازی پس از تغییر استاتیک‌ها:** `npm run build` (اگر `wrangler dev` در حال اجراست، ابتدا آن را متوقف کنید؛ در ویندوز فایل‌های `dist` قفل می‌شوند). سپس `npx wrangler deploy`.
-- **پشتیبان‌گیری از داده‌ها:** از پنل CRM خروجی CSV بگیرید یا با `npx wrangler d1 export amin-site-db --remote --output backup.sql` نسخه کامل D1 تهیه کنید.
-- **تغییر رمز مدیر:** `npm run hash-password -- "رمز-جدید"` و سپس `npx wrangler secret put ADMIN_PASSWORD_HASH`.
-- **بازنشانی کامل پایگاه داده:** `npx wrangler d1 delete amin-site-db` (احتیاط: همه داده‌ها پاک می‌شود) و ساخت مجدد طبق راهنما.
-
----
-
-## ۸) وضعیت کار و ادامه
-
-لاگ زنده فازها، تصمیم‌ها و کارهای باقی‌مانده در [`docs/WORKLOG.md`](docs/WORKLOG.md) نگهداری می‌شود. تاریخچه تغییرات در [`CHANGELOG.md`](CHANGELOG.md).
+لاگ زنده فازها و کارهای باقی‌مانده: [`docs/WORKLOG.md`](docs/WORKLOG.md) — تاریخچه تغییرات: [`CHANGELOG.md`](CHANGELOG.md).

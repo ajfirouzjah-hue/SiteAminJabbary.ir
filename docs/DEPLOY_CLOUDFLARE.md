@@ -38,9 +38,10 @@ database_id = "1a2b3c4d-...."
 npx wrangler d1 migrations apply amin-site-db --remote
 ```
 
-دو مهاجرت اجرا می‌شود:
+سه مهاجرت اجرا می‌شود (نسخه ۳):
 - `0001_schema.sql`: جدول‌های settings، projects، articles، services، orders، leads، messages، members، sales، events، sessions، rate_limits، login_locks
 - `0002_seed_content.sql`: تنظیمات واقعی سایت، ۶ خدمت، ۶ نمونه‌کار و ۲ مقاله اولیه (قابل ویرایش از پنل)
+- `0003_brand_and_blocks.sql`: هویت برند، ستون بلوک‌های محتوا، جدول‌های محصولات و صفحات سفارشی، بذر ۲ محصول و ۲ صفحه (نسخه ۳)
 
 ## گام ۳ — ساخت خروجی و ثبت رمز مدیر
 

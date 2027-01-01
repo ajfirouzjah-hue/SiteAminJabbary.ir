@@ -12,7 +12,8 @@ const OUT = path.join(DIST, 'public');
 
 const REQUIRED = [
   'index.html', 'portfolio.html', 'project.html', 'articles.html', 'article.html',
-  'services.html', 'service.html', 'order.html', 'about.html', 'contact.html',
+  'services.html', 'service.html', 'products.html', 'product.html', 'page.html',
+  'order.html', 'about.html', 'contact.html',
   'login.html', 'admin.html', 'crm.html'
 ];
 

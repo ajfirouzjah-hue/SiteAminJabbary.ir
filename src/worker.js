@@ -7,6 +7,7 @@ import { HttpError, json, html, text, securityHeaders, isSecure } from './lib/ht
 import { requireAuth } from './lib/auth.js';
 import { injectHead, renderSitemap, renderRobots, renderRss, renderNotFound, esc } from './lib/pages.js';
 import { getSettings } from './lib/content.js';
+import { brandCss } from './lib/brand.js';
 
 function xml(body) {
   return new Response(body, { status: 200, headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=600' } });
@@ -77,6 +78,45 @@ async function renderDetail(env, url, type, slug) {
     return html(page, 200);
   }
 
+  if (type === 'products') {
+    const row = await env.DB.prepare("SELECT * FROM products WHERE slug = ? AND status = 'published'").bind(slug).first();
+    if (!row) return html(renderNotFound(origin), 404);
+    const tpl = await assetText(env, '/product.html', origin);
+    if (!tpl) return html(renderNotFound(origin), 404);
+    const page = injectHead(tpl, {
+      title: row.title + ' | ' + (site.name || 'محصولات'),
+      description: row.subtitle || seo.description || '',
+      keywords: seo.keywords || '',
+      url: origin + '/products/' + row.slug,
+      image: absUrl(origin, row.cover || seo.ogImage),
+      type: 'product',
+      jsonLd: {
+        '@context': 'https://schema.org', '@type': 'Product', name: row.title,
+        description: row.subtitle, image: absUrl(origin, row.cover || seo.ogImage),
+        brand: { '@type': 'Person', name: site.name || '' },
+        offers: { '@type': 'Offer', priceCurrency: 'IRR', price: row.price || 0, availability: 'https://schema.org/InStock', url: origin + '/products/' + row.slug }
+      }
+    });
+    return html(page, 200);
+  }
+
+  if (type === 'pages') {
+    const row = await env.DB.prepare("SELECT * FROM pages WHERE slug = ? AND status = 'published'").bind(slug).first();
+    if (!row) return html(renderNotFound(origin), 404);
+    const tpl = await assetText(env, '/page.html', origin);
+    if (!tpl) return html(renderNotFound(origin), 404);
+    const page = injectHead(tpl, {
+      title: row.title + ' | ' + (site.name || ''),
+      description: row.excerpt || seo.description || '',
+      keywords: seo.keywords || '',
+      url: origin + '/pages/' + row.slug,
+      image: absUrl(origin, seo.ogImage),
+      type: 'website',
+      jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: row.title, description: row.excerpt, url: origin + '/pages/' + row.slug }
+    });
+    return html(page, 200);
+  }
+
   // services
   const row = await env.DB.prepare('SELECT * FROM services WHERE slug = ? AND published = 1').bind(slug).first();
   if (!row) return html(renderNotFound(origin), 404);
@@ -99,15 +139,35 @@ async function renderDetail(env, url, type, slug) {
 }
 
 async function sitemap(env, origin) {
-  const [projects, articles, services] = await Promise.all([
+  const [projects, articles, services, products, pages] = await Promise.all([
     env.DB.prepare('SELECT slug, updated_at FROM projects WHERE published = 1').all(),
     env.DB.prepare("SELECT slug, updated_at FROM articles WHERE status = 'published'").all(),
-    env.DB.prepare('SELECT slug, updated_at FROM services WHERE published = 1').all()
+    env.DB.prepare('SELECT slug, updated_at FROM services WHERE published = 1').all(),
+    env.DB.prepare("SELECT slug, updated_at FROM products WHERE status = 'published'").all(),
+    env.DB.prepare("SELECT slug, updated_at FROM pages WHERE status = 'published'").all()
   ]);
   return renderSitemap(origin, {
     projects: projects.results || [],
     articles: articles.results || [],
-    services: services.results || []
+    services: services.results || [],
+    products: products.results || [],
+    pages: pages.results || []
+  });
+}
+
+/* ---------- brand.css پویا از تنظیمات هویت برند ---------- */
+async function brandStylesheet(request, env) {
+  const row = await env.DB.prepare("SELECT value, updated_at FROM settings WHERE key = 'brand'").first();
+  const etag = '"' + (row ? String(row.updated_at).replace(/[^0-9A-Za-z]/g, '') : 'default') + '"';
+  if (request.headers.get('if-none-match') === etag) {
+    return new Response(null, { status: 304, headers: { ETag: etag, 'Cache-Control': 'public, max-age=0, must-revalidate' } });
+  }
+  let brand = null;
+  try { brand = row ? JSON.parse(row.value) : null; } catch { brand = null; }
+  const css = brandCss(brand);
+  return new Response(css, {
+    status: 200,
+    headers: { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate', ETag: etag }
   });
 }
 
@@ -140,6 +200,7 @@ async function routeApi(request, env, url, method) {
     if (p === '/api/public/projects' && method === 'GET') return pub.listProjects(request, env, url);
     if (p === '/api/public/articles' && method === 'GET') return pub.listArticles(request, env, url);
     if (p === '/api/public/services' && method === 'GET') return pub.listServices(request, env);
+    if (p === '/api/public/products' && method === 'GET') return pub.listProducts(request, env);
     if (p === '/api/public/contact' && method === 'POST') return pub.createContact(request, env, url);
     if (p === '/api/public/members' && method === 'POST') return pub.createMember(request, env, url);
     if (p === '/api/public/orders' && method === 'POST') return pub.createOrder(request, env, url);
@@ -151,6 +212,10 @@ async function routeApi(request, env, url, method) {
     if (m && method === 'GET') return pub.getArticle(request, env, decodeURIComponent(m[1]));
     m = p.match(/^\/api\/public\/services\/([^/]+)$/);
     if (m && method === 'GET') return pub.getService(request, env, decodeURIComponent(m[1]));
+    m = p.match(/^\/api\/public\/products\/([^/]+)$/);
+    if (m && method === 'GET') return pub.getProduct(request, env, decodeURIComponent(m[1]));
+    m = p.match(/^\/api\/public\/pages\/([^/]+)$/);
+    if (m && method === 'GET') return pub.getPage(request, env, decodeURIComponent(m[1]));
     throw new HttpError(404, 'مسیر API یافت نشد.');
   }
 
@@ -160,12 +225,13 @@ async function routeApi(request, env, url, method) {
     await requireAuth(request, env, { csrf: isMutation, url });
 
     if (p === '/api/cms/overview' && method === 'GET') return cms.overview(request, env);
+    if (p === '/api/cms/preview' && method === 'POST') return cms.preview(request, env);
     if (p === '/api/cms/settings') {
       if (method === 'GET') return cms.getSettingsHandler(request, env);
       if (method === 'PUT') return cms.putSetting(request, env);
       throw new HttpError(405, 'متد مجاز نیست.');
     }
-    const m = p.match(/^\/api\/cms\/(projects|articles|services)(?:\/([^/]+))?$/);
+    const m = p.match(/^\/api\/cms\/(projects|articles|services|products|pages)(?:\/([^/]+))?$/);
     if (!m) throw new HttpError(404, 'مسیر مدیریت محتوا یافت نشد.');
     const collection = m[1];
     const id = m[2] ? decodeURIComponent(m[2]) : '';
@@ -215,8 +281,10 @@ export async function handle(request, env) {
       response = text(renderRobots(url.origin), 200, { 'Cache-Control': 'public, max-age=3600' });
     } else if (path === '/rss.xml') {
       response = xml(await rss(env, url.origin));
-    } else if (/^\/(portfolio|articles|services)\/[^/]+\/?$/.test(path)) {
-      const m = path.match(/^\/(portfolio|articles|services)\/([^/]+)\/?$/);
+    } else if (path === '/brand.css') {
+      response = await brandStylesheet(request, env);
+    } else if (/^\/(portfolio|articles|services|products|pages)\/[^/]+\/?$/.test(path)) {
+      const m = path.match(/^\/(portfolio|articles|services|products|pages)\/([^/]+)\/?$/);
       response = await renderDetail(env, url, m[1], decodeURIComponent(m[2]));
     } else {
       const assetRes = await env.ASSETS.fetch(request);

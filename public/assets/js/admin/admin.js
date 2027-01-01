@@ -20,10 +20,23 @@
     projects: [],
     articles: [],
     services: [],
+    products: [],
+    pages: [],
     settings: {},
     settingsTab: 'site',
     modal: null
   };
+
+  var DEFAULT_BRAND = {
+    colors: { accent: '#10b981', accentStrong: '#059669', accent2: '#d4af37', bgDark: '#080d12', surfaceDark: '#131d27', surface2Dark: '#192634', textDark: '#f1f5f9', bgLight: '#f4f7fa', surfaceLight: '#ffffff', surface2Light: '#eef3f8', textLight: '#0f172a' },
+    typography: { fontBody: 'vazirmatn', fontHeading: 'vazirmatn', baseSize: 16, lineHeight: 1.85, headingWeight: 900, headingScale: 1, letterSpacing: 0 },
+    customFonts: [],
+    style: { radius: 14, container: 1180 }
+  };
+  var BUILTIN_FONTS = [
+    { id: 'vazirmatn', label: 'وزیرمتن (Vazirmatn)', family: "'Vazirmatn'" },
+    { id: 'sahel', label: 'ساحل (Sahel)', family: "'Sahel'" }
+  ];
 
   var modalEl, modalTitleEl, modalBodyEl, contentEl;
 
@@ -34,6 +47,8 @@
     opts = opts || {};
     modalTitleEl.textContent = title;
     modalBodyEl.innerHTML = bodyHtml;
+    var modalBox = modalEl.querySelector('.modal');
+    if (modalBox) modalBox.style.width = opts.wide ? 'min(1120px, 100%)' : 'min(860px, 100%)';
     if (state.modal) { try { state.modal.close(); } catch (e) { /* بی‌اهمیت */ } }
     state.modal = U.openModal(modalEl, {
       initialFocus: opts.initialFocus || modalBodyEl.querySelector('input:not([type="hidden"]), select, textarea, button') || modalEl.querySelector('button'),
@@ -83,6 +98,14 @@
     }
     return '<div class="field' + (f.full ? ' full' : '') + '">' + (f.type === 'checkbox' ? '' : '<label for="' + id + '">' + esc(f.label) + '</label>') + control +
       (f.hint && f.type !== 'checkbox' ? '<span class="hint">' + esc(f.hint) + '</span>' : '') + '</div>';
+  }
+
+  function optionsHtml(list, selected) {
+    return (list || []).map(function (o) {
+      var v = typeof o === 'string' ? o : o.id;
+      var l = typeof o === 'string' ? o : o.label;
+      return '<option value="' + esc(v) + '"' + (String(v) === String(selected) ? ' selected' : '') + '>' + esc(l) + '</option>';
+    }).join('');
   }
 
   function readField(form, name, type) {
@@ -193,23 +216,30 @@
       AJ.api.get('/api/cms/projects'),
       AJ.api.get('/api/cms/articles'),
       AJ.api.get('/api/cms/services'),
-      AJ.api.get('/api/cms/settings')
+      AJ.api.get('/api/cms/settings'),
+      AJ.api.get('/api/cms/products'),
+      AJ.api.get('/api/cms/pages')
     ]).then(function (res) {
       state.overview = res[0].data;
       state.projects = res[1].data || [];
       state.articles = res[2].data || [];
       state.services = res[3].data || [];
       state.settings = res[4].data || {};
+      state.products = res[5].data || [];
+      state.pages = res[6].data || [];
       render();
       if (silent) U.toast('داده‌ها به‌روزرسانی شد', 'success');
     }).catch(handleError);
   }
 
   var VIEW_META = {
-    overview: { title: 'نمای کلی محتوا', sub: 'خلاصه وضعیت نمونه‌کارها، مقالات و خدمات' },
+    overview: { title: 'نمای کلی محتوا', sub: 'خلاصه وضعیت نمونه‌کارها، مقالات، محصولات و خدمات' },
     projects: { title: 'نمونه‌کارها', sub: 'افزودن، ویرایش و حذف پروژه‌های سایت' },
-    articles: { title: 'مقالات', sub: 'نوشتن، ویرایش و انتشار مطالب وبلاگ' },
+    articles: { title: 'مقالات', sub: 'نوشتن، ویرایش و انتشار مطالب وبلاگ با ویرایشگر بلوکی' },
     services: { title: 'خدمات', sub: 'مدیریت صفحات خدمات و شرح آن‌ها' },
+    products: { title: 'محصولات', sub: 'مدیریت صفحه محصولات، قیمت، امکانات و محتوای ساختاریافته' },
+    pages: { title: 'صفحات سفارشی', sub: 'صفحاتی مثل قوانین و پرسش‌های متداول با محتوای بلوکی' },
+    brand: { title: 'هویت برند و تایپوگرافی', sub: 'رنگ‌ها، فونت‌ها و استایل‌های پایه سایت' },
     settings: { title: 'تنظیمات سایت', sub: 'اطلاعات تماس، هیرو، درباره من، فرم‌ها و سئو' }
   };
 
@@ -217,7 +247,9 @@
     var map = {
       projects: state.projects.length,
       articles: state.articles.length,
-      services: state.services.length
+      services: state.services.length,
+      products: state.products.length,
+      pages: state.pages.length
     };
     Object.keys(map).forEach(function (k) {
       var el = document.querySelector('[data-count="' + k + '"]');
@@ -235,7 +267,7 @@
     });
     updateCounts();
 
-    var renderers = { overview: renderOverview, projects: renderProjects, articles: renderArticles, services: renderServices, settings: renderSettings };
+    var renderers = { overview: renderOverview, projects: renderProjects, articles: renderArticles, services: renderServices, products: renderProducts, pages: renderPages, brand: renderBrand, settings: renderSettings };
     contentEl.innerHTML = (renderers[state.view] || renderOverview)();
   }
 
@@ -254,7 +286,10 @@
       '<div class="cms-actions">' +
         '<button type="button" class="btn btn-primary btn-sm" data-action="project-add">' + U.icon('plus', 15) + ' نمونه‌کار جدید</button>' +
         '<button type="button" class="btn btn-primary btn-sm" data-action="article-add">' + U.icon('plus', 15) + ' مقاله جدید</button>' +
-        '<button type="button" class="btn btn-primary btn-sm" data-action="service-add">' + U.icon('plus', 15) + ' خدمت جدید</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-action="product-add">' + U.icon('plus', 15) + ' محصول جدید</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="page-add">' + U.icon('plus', 15) + ' صفحه جدید</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-action="service-add">' + U.icon('plus', 15) + ' خدمت جدید</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" data-view-jump="brand">' + U.icon('settings', 15) + ' هویت برند</button>' +
         '<a class="btn btn-outline btn-sm" href="/crm">' + U.icon('target', 15) + ' سرنخ‌ها و فروش (' + U.toFa((c.ordersNew || 0) + (c.messagesNew || 0)) + ' مورد جدید)</a>' +
       '</div></div>';
 
@@ -519,10 +554,57 @@
     });
   }
 
+  /* ======================================================================
+     ویرایشگر بلوکی مشترک (مقاله، محصول، صفحه)
+     ====================================================================== */
+  function blockEditorHtml(blocks) {
+    return '<div class="field full"><label>محتوای ساختاریافته <span aria-hidden="true">*</span></label>' +
+      '<div class="blk-editor-layout">' +
+        '<div id="blockEditor" class="blk-editor"></div>' +
+        '<div class="blk-preview-wrap">' +
+          '<div class="blk-preview-head"><span>پیش‌نمایش زنده</span><button type="button" class="btn btn-outline btn-sm" data-preview-refresh>' + U.icon('refresh', 13) + ' به‌روزرسانی</button></div>' +
+          '<div class="preview-pane" id="blockPreview"><div class="prose"><p class="hint">برای دیدن پیش‌نمایش، محتوا را وارد کنید…</p></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<span class="hint">متن، تیتر، لیست، جدول، تصویر، لینک، ویدئو، فایل صوتی و موسیقی، نقل‌قول، کد، فایل و کادر دعوت به اقدام پشتیبانی می‌شوند.</span></div>';
+  }
+
+  function setupBlockEditor(blocks) {
+    var preview = document.getElementById('blockPreview');
+    var timer = null;
+    var controller = null;
+    function showEmpty(msg) {
+      if (preview) preview.innerHTML = '<div class="prose"><p class="hint">' + esc(msg) + '</p></div>';
+    }
+    function refresh() {
+      if (!controller || !preview) return;
+      var list = controller.getBlocks();
+      if (!list.length) { showEmpty('هنوز بلوکی اضافه نشده است.'); return; }
+      AJ.api.post('/api/cms/preview', { blocks: list }).then(function (res) {
+        preview.innerHTML = '<div class="prose blocks">' + res.html + '</div>';
+      }).catch(function (err) {
+        preview.innerHTML = '<div class="prose"><p class="hint" style="color:var(--danger)">' + esc(err && err.message ? err.message : 'پیش‌نمایش ناموفق بود') + '</p></div>';
+      });
+    }
+    controller = AJ.blockEditor.create(document.getElementById('blockEditor'), blocks || [], {
+      onChange: function () {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(refresh, 700);
+      }
+    });
+    var btn = document.querySelector('[data-preview-refresh]');
+    if (btn) btn.addEventListener('click', refresh);
+    if ((blocks || []).length) refresh();
+    return controller;
+  }
+
+  /* ======================================================================
+     ویرایشگر مقاله (بلوکی)
+     ====================================================================== */
   function openArticleEditor(item) {
     var editing = !!item;
     var cats = (state.settings.articleCategories || []).map(function (c) { return { id: c.id, label: c.label }; });
-    var a = item || { title: '', slug: '', excerpt: '', content: '', cover: '', category: cats[0] ? cats[0].id : 'design', tags: [], status: 'draft', featured: false };
+    var a = item || { title: '', slug: '', excerpt: '', cover: '', category: cats[0] ? cats[0].id : 'design', tags: [], status: 'draft', featured: false, blocks: [] };
     var fields = [
       { name: 'title', label: 'عنوان مقاله', full: true },
       { name: 'slug', label: 'نامک (slug)', ltr: true, hint: 'خالی بگذارید تا از عنوان ساخته شود' },
@@ -541,56 +623,26 @@
     var body = '<form id="cmsForm" class="modal-form" novalidate>' +
       '<div class="auth-alert" id="cmsFormAlert" role="alert"><span id="cmsFormAlertText"></span></div>' +
       '<div class="cms-grid-2">' + fields.map(function (f) { return fieldHtml(f, values[f.name]); }).join('') + '</div>' +
-      '<div class="field full"><label for="f_content">متن مقاله (Markdown) <span aria-hidden="true">*</span></label>' +
-        '<div class="editor-toolbar" role="group" aria-label="ابزار ویرایش">' +
-          '<button type="button" class="btn btn-outline" data-md="## عنوان">عنوان</button>' +
-          '<button type="button" class="btn btn-outline" data-md="**متن مهم**">بولد</button>' +
-          '<button type="button" class="btn btn-outline" data-md="- مورد اول\n- مورد دوم">لیست</button>' +
-          '<button type="button" class="btn btn-outline" data-md="[متن لینک](https://example.com)">لینک</button>' +
-          '<button type="button" class="btn btn-outline" data-md="> نقل‌قول">نقل‌قول</button>' +
-          '<button type="button" class="btn btn-outline" data-md-preview>' + U.icon('eye', 14) + ' به‌روزرسانی پیش‌نمایش</button>' +
-        '</div>' +
-        '<div class="editor-split">' +
-          '<div class="editor-pane"><span class="editor-pane-label">متن</span><textarea class="textarea" id="f_content" name="content" rows="16" placeholder="متن مقاله را اینجا بنویسید…">' + esc(a.content || '') + '</textarea></div>' +
-          '<div class="editor-pane"><span class="editor-pane-label">پیش‌نمایش</span><div class="preview-pane" id="articlePreview"><div class="prose">' + mdPreview(a.content || '') + '</div></div></div>' +
-        '</div>' +
-      '</div>' +
+      blockEditorHtml(a.blocks || []) +
       '<div class="modal-foot"><button type="button" class="btn btn-ghost" data-cancel>انصراف</button>' +
       '<button type="submit" class="btn btn-primary">' + (editing ? 'ذخیره مقاله' : 'ایجاد مقاله') + '</button></div></form>';
 
-    var dialog = openModal(editing ? 'ویرایش مقاله' : 'نوشتن مقاله جدید', body, { initialFocus: document.getElementById('f_title') });
+    var dialog = openModal(editing ? 'ویرایش مقاله' : 'نوشتن مقاله جدید', body, { wide: true, initialFocus: document.getElementById('f_title') });
     var form = document.getElementById('cmsForm');
-    var contentElArea = document.getElementById('f_content');
-    var preview = document.getElementById('articlePreview');
-
-    function updatePreview() { preview.innerHTML = '<div class="prose">' + mdPreview(contentElArea.value) + '</div>'; }
-    contentElArea.addEventListener('input', U.debounce(updatePreview, 250));
-    form.querySelector('[data-md-preview]').addEventListener('click', updatePreview);
-    U.$$('[data-md]', form).forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var snippet = btn.getAttribute('data-md');
-        var start = contentElArea.selectionStart || contentElArea.value.length;
-        var before = contentElArea.value.slice(0, start);
-        var after = contentElArea.value.slice(start);
-        var prefix = before && !before.endsWith('\n') ? '\n' : '';
-        contentElArea.value = before + prefix + snippet + '\n' + after;
-        contentElArea.focus();
-        contentElArea.selectionStart = contentElArea.selectionEnd = (before + prefix + snippet).length;
-        updatePreview();
-      });
-    });
+    var editor = setupBlockEditor(a.blocks || []);
     form.querySelector('[data-cancel]').addEventListener('click', function () { dialog.close(); });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      var blocks = editor.getBlocks();
       var payload = {
         title: readField(form, 'title'), slug: readField(form, 'slug'), category: readField(form, 'category'),
         status: readField(form, 'status'), tags: readField(form, 'tags').split(',').map(function (s) { return s.trim(); }).filter(Boolean),
         cover: readField(form, 'cover'), excerpt: readField(form, 'excerpt'), featured: readField(form, 'featured', 'checkbox'),
-        content: contentElArea.value.trim()
+        blocks: blocks
       };
       if (payload.title.length < 3) { showFormAlert('عنوان مقاله باید حداقل ۳ کاراکتر باشد.'); form.querySelector('[name="title"]').focus(); return; }
-      if (payload.content.length < 20) { showFormAlert('متن مقاله باید حداقل ۲۰ کاراکتر باشد.'); contentElArea.focus(); return; }
+      if (!blocks.length) { showFormAlert('حداقل یک بلوک محتوا اضافه کنید.'); return; }
       var btn = form.querySelector('button[type="submit"]');
       btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> در حال ذخیره…';
       var req = editing ? AJ.api.put('/api/cms/articles/' + encodeURIComponent(item.id), payload) : AJ.api.post('/api/cms/articles', payload);
@@ -603,6 +655,383 @@
         btn.disabled = false; btn.textContent = editing ? 'ذخیره مقاله' : 'ایجاد مقاله';
         if (err && err.status === 401) handleError(err);
       });
+    });
+  }
+
+  /* ======================================================================
+     محصولات
+     ====================================================================== */
+  var PRODUCT_CATEGORIES = [
+    { id: 'software', label: 'نرم‌افزار' }, { id: 'template', label: 'قالب و پکیج' },
+    { id: 'service', label: 'بسته خدماتی' }, { id: 'course', label: 'دوره آموزشی' }, { id: 'other', label: 'سایر' }
+  ];
+  function productCatLabel(id) {
+    var f = PRODUCT_CATEGORIES.filter(function (c) { return c.id === id; })[0];
+    return f ? f.label : (id || 'محصول');
+  }
+
+  function renderProducts() {
+    var q = state.search.trim().toLowerCase();
+    var rows = state.products.filter(function (p) {
+      if (!q) return true;
+      return [p.title, p.slug, p.subtitle, p.category].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '<div class="view-toolbar"><div class="group">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-action="product-add">' + U.icon('plus', 15) + ' افزودن محصول</button>' +
+      '</div><span class="result-count">' + U.toFa(rows.length) + ' محصول · ' + U.toFa(state.products.filter(function (p) { return p.status === 'published'; }).length) + ' منتشرشده</span></div>';
+
+    html += '<div class="table-card"><div class="table-wrap"><table class="data-table"><thead><tr>' +
+      '<th scope="col">محصول</th><th scope="col">دسته</th><th scope="col">قیمت</th><th scope="col">وضعیت</th><th scope="col">بازدید</th><th scope="col">عملیات</th>' +
+      '</tr></thead><tbody>';
+    if (!rows.length) {
+      html += '<tr><td colspan="6"><div class="empty"><strong>محصولی یافت نشد</strong><span>با دکمه «افزودن محصول» اولین صفحه محصول را بسازید.</span></div></td></tr>';
+    } else {
+      rows.forEach(function (p) {
+        var price = Number(p.price) > 0 ? U.formatToman(p.price) : (p.priceLabel || 'استعلامی');
+        html += '<tr>' +
+          '<td><div class="cell-flex"><span class="thumb-sm">' + (p.cover ? '<img src="' + esc(p.cover) + '" alt="" />' : U.icon(p.icon || 'cube', 16)) + '</span>' +
+            '<div><span class="cell-main">' + esc(p.title) + '</span><span class="cell-sub" dir="ltr">/products/' + esc(p.slug) + '</span></div></div></td>' +
+          '<td><span class="badge">' + esc(productCatLabel(p.category)) + '</span></td>' +
+          '<td>' + esc(price) + '</td>' +
+          '<td>' + (p.status === 'published' ? '<span class="badge badge-accent">منتشرشده</span>' : '<span class="badge badge-warning">پیش‌نویس</span>') + (p.featured ? ' <span class="badge badge-gold">ویژه</span>' : '') + '</td>' +
+          '<td>' + U.toFa(p.views || 0) + '</td>' +
+          '<td><div class="row-actions">' +
+            (p.status === 'published' ? '<a class="icon-btn" href="/products/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener" aria-label="مشاهده صفحه محصول" title="مشاهده">' + U.icon('eye', 15) + '</a>' : '') +
+            '<button type="button" class="icon-btn" data-action="product-edit" data-id="' + esc(p.id) + '" aria-label="ویرایش ' + esc(p.title) + '" title="ویرایش">' + U.icon('edit', 15) + '</button>' +
+            '<button type="button" class="icon-btn is-danger" data-action="product-delete" data-id="' + esc(p.id) + '" aria-label="حذف ' + esc(p.title) + '" title="حذف">' + U.icon('trash', 15) + '</button>' +
+          '</div></td></tr>';
+      });
+    }
+    html += '</tbody></table></div></div>';
+    return html;
+  }
+
+  function openProductForm(item) {
+    var editing = !!item;
+    var p = item || { title: '', slug: '', subtitle: '', category: 'software', price: 0, priceLabel: 'استعلامی', cover: '', icon: 'cube', features: [], blocks: [], ctaLabel: 'ثبت سفارش', ctaHref: '/order', status: 'draft', featured: false, sort: 0 };
+    var fields = [
+      { name: 'title', label: 'عنوان محصول', full: true },
+      { name: 'slug', label: 'نامک (slug)', ltr: true, hint: 'خالی بگذارید تا از عنوان ساخته شود' },
+      { name: 'subtitle', label: 'زیرعنوان / توضیح کوتاه', full: true },
+      { name: 'category', label: 'دسته‌بندی', type: 'select', options: PRODUCT_CATEGORIES },
+      { name: 'icon', label: 'آیکون', type: 'select', options: ICON_OPTIONS },
+      { name: 'price', label: 'قیمت (تومان) — صفر یعنی استعلامی', type: 'number', step: 100000 },
+      { name: 'priceLabel', label: 'برچسب قیمت (وقتی قیمت صفر است)', placeholder: 'استعلامی' },
+      { name: 'cover', label: 'آدرس تصویر کاور', ltr: true, placeholder: 'https://… یا /assets/img/…' },
+      { name: 'features', label: 'امکانات (هر خط یک مورد)', type: 'textarea', rows: 4, full: true },
+      { name: 'ctaLabel', label: 'متن دکمه خرید/سفارش', placeholder: 'ثبت سفارش' },
+      { name: 'ctaHref', label: 'لینک دکمه', ltr: true, placeholder: '/order' },
+      { name: 'sort', label: 'ترتیب نمایش', type: 'number' },
+      { name: 'status', label: 'وضعیت انتشار', type: 'select', options: [{ id: 'draft', label: 'پیش‌نویس' }, { id: 'published', label: 'منتشرشده' }] },
+      { name: 'featured', label: 'محصول ویژه', type: 'checkbox', hint: 'نمایش در بخش محصولات صفحه اصلی' }
+    ];
+    var values = {
+      title: p.title, slug: p.slug, subtitle: p.subtitle, category: p.category, icon: p.icon, price: p.price,
+      priceLabel: p.priceLabel, cover: p.cover, features: arrayToLines(p.features), ctaLabel: p.ctaLabel, ctaHref: p.ctaHref,
+      sort: p.sort, status: p.status, featured: p.featured ? '1' : ''
+    };
+    var body = '<form id="cmsForm" class="modal-form" novalidate>' +
+      '<div class="auth-alert" id="cmsFormAlert" role="alert"><span id="cmsFormAlertText"></span></div>' +
+      '<div class="cms-grid-2">' + fields.map(function (f) { return fieldHtml(f, values[f.name]); }).join('') + '</div>' +
+      blockEditorHtml(p.blocks || []) +
+      '<div class="modal-foot"><button type="button" class="btn btn-ghost" data-cancel>انصراف</button>' +
+      '<button type="submit" class="btn btn-primary">' + (editing ? 'ذخیره تغییرات' : 'افزودن محصول') + '</button></div></form>';
+
+    var dialog = openModal(editing ? 'ویرایش محصول' : 'افزودن محصول جدید', body, { wide: true, initialFocus: document.getElementById('f_title') });
+    var form = document.getElementById('cmsForm');
+    var editor = setupBlockEditor(p.blocks || []);
+    form.querySelector('[data-cancel]').addEventListener('click', function () { dialog.close(); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var payload = {
+        title: readField(form, 'title'), slug: readField(form, 'slug'), subtitle: readField(form, 'subtitle'),
+        category: readField(form, 'category'), icon: readField(form, 'icon'), price: readField(form, 'price', 'number'),
+        priceLabel: readField(form, 'priceLabel'), cover: readField(form, 'cover'), features: linesToArray(readField(form, 'features')),
+        ctaLabel: readField(form, 'ctaLabel'), ctaHref: readField(form, 'ctaHref'), sort: readField(form, 'sort', 'number'),
+        status: readField(form, 'status'), featured: readField(form, 'featured', 'checkbox'), blocks: editor.getBlocks()
+      };
+      if (payload.title.length < 3) { showFormAlert('عنوان محصول باید حداقل ۳ کاراکتر باشد.'); form.querySelector('[name="title"]').focus(); return; }
+      var btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> در حال ذخیره…';
+      var req = editing ? AJ.api.put('/api/cms/products/' + encodeURIComponent(item.id), payload) : AJ.api.post('/api/cms/products', payload);
+      req.then(function () {
+        dialog.close();
+        U.toast(editing ? 'محصول ذخیره شد' : 'محصول جدید افزوده شد', 'success');
+        loadAll(false);
+      }).catch(function (err) {
+        showFormAlert(err && err.message ? err.message : 'ذخیره ناموفق بود.');
+        btn.disabled = false; btn.textContent = editing ? 'ذخیره تغییرات' : 'افزودن محصول';
+        if (err && err.status === 401) handleError(err);
+      });
+    });
+  }
+
+  /* ======================================================================
+     صفحات سفارشی
+     ====================================================================== */
+  function renderPages() {
+    var q = state.search.trim().toLowerCase();
+    var rows = state.pages.filter(function (p) {
+      if (!q) return true;
+      return [p.title, p.slug, p.excerpt].join(' ').toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '<div class="view-toolbar"><div class="group">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-action="page-add">' + U.icon('plus', 15) + ' افزودن صفحه</button>' +
+      '</div><span class="result-count">' + U.toFa(rows.length) + ' صفحه · ' + U.toFa(state.pages.filter(function (p) { return p.status === 'published'; }).length) + ' منتشرشده</span></div>';
+
+    html += '<div class="table-card"><div class="table-wrap"><table class="data-table"><thead><tr>' +
+      '<th scope="col">صفحه</th><th scope="col">وضعیت</th><th scope="col">فوتر</th><th scope="col">ترتیب</th><th scope="col">عملیات</th>' +
+      '</tr></thead><tbody>';
+    if (!rows.length) {
+      html += '<tr><td colspan="5"><div class="empty"><strong>صفحه‌ای یافت نشد</strong><span>صفحاتی مثل قوانین و پرسش‌های متداول را اینجا بسازید.</span></div></td></tr>';
+    } else {
+      rows.forEach(function (p) {
+        html += '<tr>' +
+          '<td><span class="cell-main">' + esc(p.title) + '</span><span class="cell-sub" dir="ltr">/pages/' + esc(p.slug) + '</span></td>' +
+          '<td>' + (p.status === 'published' ? '<span class="badge badge-accent">منتشرشده</span>' : '<span class="badge badge-warning">پیش‌نویس</span>') + '</td>' +
+          '<td>' + (p.showInFooter ? '<span class="badge badge-info">نمایش در فوتر</span>' : '—') + '</td>' +
+          '<td>' + U.toFa(p.sort || 0) + '</td>' +
+          '<td><div class="row-actions">' +
+            (p.status === 'published' ? '<a class="icon-btn" href="/pages/' + encodeURIComponent(p.slug) + '" target="_blank" rel="noopener" aria-label="مشاهده صفحه" title="مشاهده">' + U.icon('eye', 15) + '</a>' : '') +
+            '<button type="button" class="icon-btn" data-action="page-edit" data-id="' + esc(p.id) + '" aria-label="ویرایش ' + esc(p.title) + '" title="ویرایش">' + U.icon('edit', 15) + '</button>' +
+            '<button type="button" class="icon-btn is-danger" data-action="page-delete" data-id="' + esc(p.id) + '" aria-label="حذف ' + esc(p.title) + '" title="حذف">' + U.icon('trash', 15) + '</button>' +
+          '</div></td></tr>';
+      });
+    }
+    html += '</tbody></table></div></div>';
+    return html;
+  }
+
+  function openPageForm(item) {
+    var editing = !!item;
+    var pg = item || { title: '', slug: '', excerpt: '', status: 'draft', showInFooter: false, sort: 0, blocks: [] };
+    var fields = [
+      { name: 'title', label: 'عنوان صفحه', full: true },
+      { name: 'slug', label: 'نامک (slug)', ltr: true, hint: 'خالی بگذارید تا از عنوان ساخته شود' },
+      { name: 'excerpt', label: 'توضیح کوتاه (برای سئو)', full: true },
+      { name: 'status', label: 'وضعیت انتشار', type: 'select', options: [{ id: 'draft', label: 'پیش‌نویس' }, { id: 'published', label: 'منتشرشده' }] },
+      { name: 'sort', label: 'ترتیب نمایش در فوتر', type: 'number' },
+      { name: 'showInFooter', label: 'نمایش در فوتر سایت', type: 'checkbox', hint: 'این صفحه در ستون دسترسی سریع فوتر لینک می‌شود' }
+    ];
+    var values = { title: pg.title, slug: pg.slug, excerpt: pg.excerpt, status: pg.status, sort: pg.sort, showInFooter: pg.showInFooter ? '1' : '' };
+    var body = '<form id="cmsForm" class="modal-form" novalidate>' +
+      '<div class="auth-alert" id="cmsFormAlert" role="alert"><span id="cmsFormAlertText"></span></div>' +
+      '<div class="cms-grid-2">' + fields.map(function (f) { return fieldHtml(f, values[f.name]); }).join('') + '</div>' +
+      blockEditorHtml(pg.blocks || []) +
+      '<div class="modal-foot"><button type="button" class="btn btn-ghost" data-cancel>انصراف</button>' +
+      '<button type="submit" class="btn btn-primary">' + (editing ? 'ذخیره تغییرات' : 'افزودن صفحه') + '</button></div></form>';
+
+    var dialog = openModal(editing ? 'ویرایش صفحه' : 'افزودن صفحه جدید', body, { wide: true, initialFocus: document.getElementById('f_title') });
+    var form = document.getElementById('cmsForm');
+    var editor = setupBlockEditor(pg.blocks || []);
+    form.querySelector('[data-cancel]').addEventListener('click', function () { dialog.close(); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var payload = {
+        title: readField(form, 'title'), slug: readField(form, 'slug'), excerpt: readField(form, 'excerpt'),
+        status: readField(form, 'status'), sort: readField(form, 'sort', 'number'),
+        showInFooter: readField(form, 'showInFooter', 'checkbox'), blocks: editor.getBlocks()
+      };
+      if (payload.title.length < 3) { showFormAlert('عنوان صفحه باید حداقل ۳ کاراکتر باشد.'); form.querySelector('[name="title"]').focus(); return; }
+      if (!payload.blocks.length) { showFormAlert('حداقل یک بلوک محتوا اضافه کنید.'); return; }
+      var btn = form.querySelector('button[type="submit"]');
+      btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> در حال ذخیره…';
+      var req = editing ? AJ.api.put('/api/cms/pages/' + encodeURIComponent(item.id), payload) : AJ.api.post('/api/cms/pages', payload);
+      req.then(function () {
+        dialog.close();
+        U.toast(editing ? 'صفحه ذخیره شد' : 'صفحه جدید افزوده شد', 'success');
+        loadAll(false);
+      }).catch(function (err) {
+        showFormAlert(err && err.message ? err.message : 'ذخیره ناموفق بود.');
+        btn.disabled = false; btn.textContent = editing ? 'ذخیره تغییرات' : 'افزودن صفحه';
+        if (err && err.status === 401) handleError(err);
+      });
+    });
+  }
+
+  /* ======================================================================
+     هویت برند و تایپوگرافی
+     ====================================================================== */
+  function colorField(key, label) {
+    var b = state.settings.brand || DEFAULT_BRAND;
+    var val = (b.colors && b.colors[key]) || DEFAULT_BRAND.colors[key];
+    return '<div class="brand-color"><label for="bc_' + key + '">' + esc(label) + '</label>' +
+      '<div class="brand-color-row">' +
+        '<input type="color" id="bc_' + key + '" data-brand-color="' + key + '" value="' + esc(val) + '" aria-label="انتخاب ' + esc(label) + '" />' +
+        '<input class="input" type="text" dir="ltr" maxlength="7" data-brand-hex="' + key + '" value="' + esc(val) + '" aria-label="کد رنگ ' + esc(label) + '" />' +
+      '</div></div>';
+  }
+
+  function renderBrand() {
+    var b = state.settings.brand || DEFAULT_BRAND;
+    var t = Object.assign({}, DEFAULT_BRAND.typography, b.typography || {});
+    var s = Object.assign({}, DEFAULT_BRAND.style, b.style || {});
+    var customFonts = Array.isArray(b.customFonts) ? b.customFonts : [];
+    var fontOptions = BUILTIN_FONTS.map(function (f) { return { id: f.id, label: f.label }; })
+      .concat(customFonts.map(function (f) { return { id: 'custom:' + f.id, label: (f.label || f.id) + ' (سفارشی)' }; }));
+
+    function numField(name, label, value, min, max, step, hint) {
+      return '<div class="field"><label for="bf_' + name + '">' + esc(label) + '</label>' +
+        '<input class="input" type="number" dir="ltr" id="bf_' + name + '" data-brand-field="' + name + '" value="' + esc(value) + '" min="' + min + '" max="' + max + '" step="' + step + '" />' +
+        (hint ? '<span class="hint">' + esc(hint) + '</span>' : '') + '</div>';
+    }
+
+    var html = '<div class="cms-section" id="brandForm">' +
+      '<div class="cms-card"><h2>پیش‌نمایش زنده</h2><p class="hint">تغییرات را قبل از ذخیره اینجا ببینید؛ پس از ذخیره، سایت عمومی از طریق brand.css به‌روزرسانی می‌شود.</p>' +
+        '<div class="brand-preview" id="brandPreview"><div class="bp-card">' +
+          '<div class="bp-swatches"><span class="bp-swatch" data-bp="accent"></span><span class="bp-swatch" data-bp="accent2"></span><span class="bp-swatch" data-bp="surface"></span><span class="bp-swatch" data-bp="text"></span></div>' +
+          '<h3 class="bp-title">عنوان نمونه با فونت تیتر</h3>' +
+          '<p class="bp-text">این یک متن نمونه است تا فونت، اندازه، ارتفاع خط و رنگ‌های انتخابی شما را ببینید. طراحی خوب از جزئیات شروع می‌شود.</p>' +
+          '<span class="bp-btn">دکمه نمونه</span>' +
+        '</div></div>' +
+      '</div>' +
+
+      '<div class="cms-card"><h2>رنگ‌های برند</h2><p class="hint">رنگ تاکیدی در دکمه‌ها، لینک‌ها و نشان‌ها استفاده می‌شود؛ رنگ‌های تم تاریک و روشن برای پس‌زمینه و متن هستند.</p>' +
+        '<div class="cms-grid-3">' +
+          colorField('accent', 'رنگ تاکیدی اصلی') + colorField('accentStrong', 'تاکیدی تیره (هاور)') + colorField('accent2', 'رنگ مکمل') +
+        '</div>' +
+        '<h3 style="font-size:var(--fs-sm);font-weight:800;margin:18px 0 10px">تم تاریک</h3>' +
+        '<div class="cms-grid-4">' + colorField('bgDark', 'پس‌زمینه') + colorField('surfaceDark', 'سطح کارت') + colorField('surface2Dark', 'سطح دوم') + colorField('textDark', 'متن') + '</div>' +
+        '<h3 style="font-size:var(--fs-sm);font-weight:800;margin:18px 0 10px">تم روشن</h3>' +
+        '<div class="cms-grid-4">' + colorField('bgLight', 'پس‌زمینه') + colorField('surfaceLight', 'سطح کارت') + colorField('surface2Light', 'سطح دوم') + colorField('textLight', 'متن') + '</div>' +
+      '</div>' +
+
+      '<div class="cms-card"><h2>تایپوگرافی</h2><p class="hint">فونت متن و تیتر را انتخاب کنید و اندازه‌ها را تنظیم کنید.</p>' +
+        '<div class="cms-grid-3">' +
+          '<div class="field"><label for="bf_fontBody">فونت متن</label><select class="select" id="bf_fontBody" data-brand-field="fontBody">' + optionsHtml(fontOptions, t.fontBody) + '</select></div>' +
+          '<div class="field"><label for="bf_fontHeading">فونت تیترها</label><select class="select" id="bf_fontHeading" data-brand-field="fontHeading">' + optionsHtml(fontOptions, t.fontHeading) + '</select></div>' +
+          '<div class="field"><label for="bf_headingWeight">ضخامت تیترها</label><select class="select" id="bf_headingWeight" data-brand-field="headingWeight">' +
+            optionsHtml([{ id: '600', label: 'نیمه‌بولد (600)' }, { id: '700', label: 'بولد (700)' }, { id: '800', label: 'اکسترا بولد (800)' }, { id: '900', label: 'بلک (900)' }], String(t.headingWeight)) + '</select></div>' +
+          numField('baseSize', 'اندازه متن پایه (پیکسل)', t.baseSize, 12, 22, 1, 'پیش‌فرض ۱۶ پیکسل') +
+          numField('lineHeight', 'ارتفاع خط', t.lineHeight, 1.4, 2.4, 0.05, 'پیشنهاد فارسی: ۱٫۷ تا ۲') +
+          numField('headingScale', 'مقیاس تیترها', t.headingScale, 0.8, 1.4, 0.05, '۱ یعنی اندازه پیش‌فرض') +
+          numField('letterSpacing', 'فاصله حروف تیتر (پیکسل)', t.letterSpacing, -0.5, 2, 0.1, 'معمولاً صفر') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cms-card"><h2>استایل‌های پایه</h2><p class="hint">شعاع گوشه‌ها و عرض قالب اصلی سایت.</p>' +
+        '<div class="cms-grid-3">' +
+          numField('radius', 'شعاع گوشه‌ها (پیکسل)', s.radius, 0, 32, 1, 'دکمه‌ها، کارت‌ها و فیلدها') +
+          numField('container', 'عرض قالب (پیکسل)', s.container, 960, 1440, 20, 'پیش‌فرض ۱۱۸۰') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cms-card"><h2>فونت‌های سفارشی</h2><p class="hint">فونت‌های موجود: وزیرمتن و ساحل. برای افزودن فونت جدید، آدرس فایل woff2 را وارد کنید (https یا /assets/…).</p>' +
+        '<div class="field full"><label>فونت‌ها</label>' +
+          repeaterHtml('rep_custom_fonts', [{ key: 'id', label: 'شناسه انگلیسی' }, { key: 'label', label: 'نام نمایشی' }, { key: 'url', label: 'آدرس فونت Regular (woff2)' }, { key: 'boldUrl', label: 'آدرس فونت Bold (اختیاری)' }], customFonts) +
+          '<span class="hint">پس از ذخیره، فونت سفارشی در فهرست انتخاب فونت متن/تیتر ظاهر می‌شود.</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="cms-actions">' +
+        '<button type="button" class="btn btn-primary" data-action="brand-save">' + U.icon('check', 16) + ' ذخیره هویت برند</button>' +
+        '<button type="button" class="btn btn-outline" data-action="brand-reset">بازنشانی به پیش‌فرض</button>' +
+        '<span class="result-count" id="brandStatus" role="status" aria-live="polite"></span>' +
+      '</div>' +
+    '</div>';
+    return html;
+  }
+
+  function brandFontStack(id, customFonts) {
+    if (String(id).startsWith('custom:')) {
+      var cid = String(id).slice(7);
+      if (customFonts.some(function (f) { return f.id === cid; })) return "'CF-" + cid + "', 'Vazirmatn', Tahoma, sans-serif";
+    }
+    var f = BUILTIN_FONTS.filter(function (x) { return x.id === id; })[0];
+    return (f ? f.family : "'Vazirmatn'") + ", 'Vazirmatn', Tahoma, sans-serif";
+  }
+
+  function collectBrand() {
+    var colors = {};
+    U.$$('[data-brand-hex]', contentEl).forEach(function (el) {
+      var key = el.getAttribute('data-brand-hex');
+      var v = el.value.trim();
+      if (/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test(v)) colors[key] = v.toLowerCase();
+      else {
+        var picker = contentEl.querySelector('[data-brand-color="' + key + '"]');
+        if (picker) colors[key] = picker.value;
+      }
+    });
+    function val(name) {
+      var el = contentEl.querySelector('[data-brand-field="' + name + '"]');
+      return el ? el.value : '';
+    }
+    return {
+      colors: colors,
+      typography: {
+        fontBody: val('fontBody') || 'vazirmatn',
+        fontHeading: val('fontHeading') || 'vazirmatn',
+        baseSize: Number(val('baseSize')) || 16,
+        lineHeight: Number(val('lineHeight')) || 1.85,
+        headingWeight: Number(val('headingWeight')) || 900,
+        headingScale: Number(val('headingScale')) || 1,
+        letterSpacing: Number(val('letterSpacing')) || 0
+      },
+      customFonts: readRepeater('rep_custom_fonts', [{ key: 'id' }, { key: 'label' }, { key: 'url' }, { key: 'boldUrl' }]),
+      style: { radius: Number(val('radius')), container: Number(val('container')) }
+    };
+  }
+
+  function updateBrandPreview() {
+    var box = document.getElementById('brandPreview');
+    if (!box) return;
+    var brand = collectBrand();
+    var c = Object.assign({}, DEFAULT_BRAND.colors, brand.colors);
+    var t = brand.typography;
+    var card = box.querySelector('.bp-card');
+    var title = box.querySelector('.bp-title');
+    var text = box.querySelector('.bp-text');
+    var btn = box.querySelector('.bp-btn');
+    if (card) { card.style.background = c.surfaceDark; card.style.color = c.textDark; card.style.borderColor = 'rgba(255,255,255,.12)'; }
+    if (title) {
+      title.style.fontFamily = brandFontStack(t.fontHeading, brand.customFonts);
+      title.style.fontWeight = t.headingWeight;
+      title.style.letterSpacing = t.letterSpacing + 'px';
+      title.style.fontSize = (1.5 * t.headingScale) + 'rem';
+    }
+    if (text) {
+      text.style.fontFamily = brandFontStack(t.fontBody, brand.customFonts);
+      text.style.fontSize = t.baseSize + 'px';
+      text.style.lineHeight = t.lineHeight;
+      text.style.color = c.textDark;
+      text.style.opacity = '0.78';
+    }
+    if (btn) { btn.style.background = c.accent; btn.style.borderRadius = brand.style.radius + 'px'; btn.style.color = '#fff'; btn.style.fontFamily = brandFontStack(t.fontBody, brand.customFonts); }
+    U.$$('.bp-swatch', box).forEach(function (sw) {
+      var k = sw.getAttribute('data-bp');
+      sw.style.background = k === 'accent' ? c.accent : k === 'accent2' ? c.accent2 : k === 'surface' ? c.surfaceDark : c.textDark;
+    });
+    box.style.borderRadius = (brand.style.radius + 6) + 'px';
+  }
+
+  function saveBrand() {
+    var brand = collectBrand();
+    var statusEl = document.getElementById('brandStatus');
+    var btn = contentEl.querySelector('[data-action="brand-save"]');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> در حال ذخیره…'; }
+    AJ.api.put('/api/cms/settings', { key: 'brand', value: brand }).then(function (res) {
+      state.settings.brand = res.value;
+      U.toast('هویت برند ذخیره شد؛ سایت عمومی به‌روزرسانی شد', 'success');
+      if (statusEl) statusEl.textContent = 'ذخیره شد ✓';
+      render();
+    }).catch(function (err) {
+      U.toast(err && err.message ? err.message : 'ذخیره هویت برند ناموفق بود', 'error');
+      if (btn) { btn.disabled = false; btn.innerHTML = U.icon('check', 16) + ' ذخیره هویت برند'; }
+      if (err && err.status === 401) handleError(err);
+    });
+  }
+
+  function resetBrand() {
+    confirmDialog('بازنشانی هویت برند', 'همه رنگ‌ها، فونت‌ها و استایل‌های پایه به مقدار پیش‌فرض برگردانده می‌شوند. ادامه می‌دهید؟', 'بازنشانی کنم').then(function (ok) {
+      if (!ok) return;
+      state.settings.brand = JSON.parse(JSON.stringify(DEFAULT_BRAND));
+      AJ.api.put('/api/cms/settings', { key: 'brand', value: state.settings.brand }).then(function (res) {
+        state.settings.brand = res.value;
+        U.toast('هویت برند به پیش‌فرض بازگشت', 'success');
+        render();
+      }).catch(handleError);
     });
   }
 
@@ -883,6 +1312,13 @@
     }
 
     contentEl.addEventListener('click', function (e) {
+      var jump = e.target.closest('[data-view-jump]');
+      if (jump) {
+        state.view = jump.getAttribute('data-view-jump');
+        render();
+        window.scrollTo(0, 0);
+        return;
+      }
       // تب‌های تنظیمات
       var tabBtn = e.target.closest('[data-settings-tab]');
       if (tabBtn) {
@@ -954,7 +1390,58 @@
             loadAll(false);
           }).catch(handleError);
         });
+        return;
       }
+      if (action === 'product-add') { openProductForm(null); return; }
+      if (action === 'product-edit') { openProductForm(state.products.filter(function (p) { return p.id === id; })[0]); return; }
+      if (action === 'product-delete') {
+        var pd = state.products.filter(function (x) { return x.id === id; })[0];
+        confirmDialog('حذف محصول', 'آیا از حذف «' + (pd ? pd.title : '') + '» مطمئن هستید؟ این عملیات قابل بازگشت نیست.', 'حذف کنم').then(function (ok) {
+          if (!ok) return;
+          AJ.api.del('/api/cms/products/' + encodeURIComponent(id)).then(function () {
+            state.products = state.products.filter(function (x) { return x.id !== id; });
+            U.toast('محصول حذف شد', 'success');
+            loadAll(false);
+          }).catch(handleError);
+        });
+        return;
+      }
+      if (action === 'page-add') { openPageForm(null); return; }
+      if (action === 'page-edit') { openPageForm(state.pages.filter(function (p) { return p.id === id; })[0]); return; }
+      if (action === 'page-delete') {
+        var pg = state.pages.filter(function (x) { return x.id === id; })[0];
+        confirmDialog('حذف صفحه', 'آیا از حذف «' + (pg ? pg.title : '') + '» مطمئن هستید؟ این عملیات قابل بازگشت نیست.', 'حذف کنم').then(function (ok) {
+          if (!ok) return;
+          AJ.api.del('/api/cms/pages/' + encodeURIComponent(id)).then(function () {
+            state.pages = state.pages.filter(function (x) { return x.id !== id; });
+            U.toast('صفحه حذف شد', 'success');
+            loadAll(false);
+          }).catch(handleError);
+        });
+        return;
+      }
+      if (action === 'brand-save') { saveBrand(); return; }
+      if (action === 'brand-reset') { resetBrand(); return; }
+    });
+
+    // پیش‌نمایش زنده هویت برند
+    contentEl.addEventListener('input', function (e) {
+      var target = e.target;
+      if (!target.closest || !target.closest('#brandForm')) return;
+      if (target.hasAttribute('data-brand-color')) {
+        var hex = contentEl.querySelector('[data-brand-hex="' + target.getAttribute('data-brand-color') + '"]');
+        if (hex) hex.value = target.value;
+      } else if (target.hasAttribute('data-brand-hex')) {
+        var v = target.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+          var picker = contentEl.querySelector('[data-brand-color="' + target.getAttribute('data-brand-hex') + '"]');
+          if (picker) picker.value = v;
+        }
+      }
+      updateBrandPreview();
+    });
+    contentEl.addEventListener('change', function (e) {
+      if (e.target.closest && e.target.closest('#brandForm')) updateBrandPreview();
     });
 
     // منوی کناری موبایل

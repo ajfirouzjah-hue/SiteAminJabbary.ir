@@ -34,12 +34,13 @@ export function injectHead(template, meta) {
   return String(template).replace('<!--PAGE_HEAD-->', tags);
 }
 
-export function renderSitemap(origin, { projects = [], articles = [], services = [] }) {
+export function renderSitemap(origin, { projects = [], articles = [], services = [], products = [], pages = [] }) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: '/', prio: '1.0', freq: 'weekly' },
     { loc: '/portfolio', prio: '0.9', freq: 'weekly' },
     { loc: '/services', prio: '0.9', freq: 'monthly' },
+    { loc: '/products', prio: '0.9', freq: 'weekly' },
     { loc: '/articles', prio: '0.8', freq: 'weekly' },
     { loc: '/order', prio: '0.8', freq: 'monthly' },
     { loc: '/about', prio: '0.6', freq: 'monthly' },
@@ -48,6 +49,8 @@ export function renderSitemap(origin, { projects = [], articles = [], services =
   for (const p of projects) urls.push({ loc: '/portfolio/' + p.slug, lastmod: (p.updated_at || '').slice(0, 10), prio: '0.7', freq: 'monthly' });
   for (const s of services) urls.push({ loc: '/services/' + s.slug, lastmod: (s.updated_at || '').slice(0, 10), prio: '0.7', freq: 'monthly' });
   for (const a of articles) urls.push({ loc: '/articles/' + a.slug, lastmod: (a.updated_at || '').slice(0, 10), prio: '0.7', freq: 'monthly' });
+  for (const p of products) urls.push({ loc: '/products/' + p.slug, lastmod: (p.updated_at || '').slice(0, 10), prio: '0.8', freq: 'weekly' });
+  for (const pg of pages) urls.push({ loc: '/pages/' + pg.slug, lastmod: (pg.updated_at || '').slice(0, 10), prio: '0.5', freq: 'monthly' });
 
   const body = urls.map((u) =>
     '  <url>\n    <loc>' + esc(origin + u.loc) + '</loc>\n    <lastmod>' + (u.lastmod || today) + '</lastmod>\n    <changefreq>' + u.freq + '</changefreq>\n    <priority>' + u.prio + '</priority>\n  </url>'

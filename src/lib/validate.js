@@ -1,4 +1,6 @@
 /* اعتبارسنجی و پاک‌سازی ورودی‌ها در سمت سرور — منبع حقیقت برای همه APIها */
+import { validateBlocks } from './blocks.js';
+import { validateBrand } from './brand.js';
 
 export const TRACK_TYPES = ['page_view', 'section_view', 'section_dwell', 'project_view', 'project_filter', 'cta_click', 'contact_submit', 'member_signup', 'order_submit', 'article_view', 'service_view'];
 export const MSG_STATUS = ['new', 'read', 'replied', 'archived'];
@@ -9,7 +11,7 @@ export const ORDER_STATUS = ['new', 'reviewing', 'quoted', 'accepted', 'in_progr
 export const ORDER_PRIORITY = ['low', 'normal', 'high'];
 export const SALE_STATUS = ['paid', 'pending'];
 export const ARTICLE_STATUS = ['draft', 'published'];
-export const SETTINGS_KEYS = ['site', 'hero', 'about', 'skills', 'software', 'process', 'form', 'categories', 'articleCategories', 'seo'];
+export const SETTINGS_KEYS = ['site', 'hero', 'about', 'skills', 'software', 'process', 'form', 'categories', 'articleCategories', 'seo', 'brand'];
 
 const PATTERNS = {
   mobile: /^(\+98|0098|98|0)?9\d{9}$/,
@@ -251,10 +253,18 @@ export function validateArticle(body, { partial = false } = {}) {
   }
   if (has('excerpt')) out.excerpt = cleanText(body.excerpt, 400);
   else if (!partial) out.excerpt = '';
+  if (has('blocks')) {
+    const rb = validateBlocks(body.blocks);
+    if (!rb.ok) errors.blocks = rb.error;
+    else out.blocks = rb.value;
+  } else if (!partial) out.blocks = [];
   if (has('content')) {
     out.content = cleanMultiline(body.content, 60000);
-    if (!partial && out.content.length < 20) errors.content = 'متن مقاله باید حداقل ۲۰ کاراکتر باشد.';
   } else if (!partial) out.content = '';
+  if (!partial) {
+    const hasBlocks = Array.isArray(out.blocks) && out.blocks.length > 0;
+    if (!hasBlocks && String(out.content || '').length < 20) errors.content = 'متن مقاله باید حداقل ۲۰ کاراکتر باشد یا حداقل یک بلوک محتوا اضافه کنید.';
+  }
   if (has('cover')) {
     out.cover = cleanText(body.cover, 400);
     if (out.cover && !isSafeUrl(out.cover)) errors.cover = 'آدرس تصویر کاور باید با https:// یا / شروع شود.';
@@ -408,12 +418,97 @@ export function validateSale(body, { partial = false } = {}) {
   return result(errors, out);
 }
 
+/* ---------- CMS: محصول ---------- */
+export function validateProduct(body, { partial = false } = {}) {
+  const errors = {};
+  const out = {};
+  const has = (k) => Object.prototype.hasOwnProperty.call(body || {}, k);
+
+  if (!partial || has('title')) {
+    out.title = cleanText(body.title, 140);
+    if (out.title.length < 3) errors.title = 'عنوان محصول باید حداقل ۳ کاراکتر باشد.';
+  }
+  if (!partial || has('slug')) {
+    out.slug = slugify(body.slug || body.title || '');
+    if (!PATTERNS.slug.test(out.slug)) errors.slug = 'نامک (slug) معتبر نیست.';
+  }
+  if (has('subtitle')) out.subtitle = cleanText(body.subtitle, 400);
+  else if (!partial) out.subtitle = '';
+  if (has('category')) out.category = cleanText(body.category, 30) || 'other';
+  else if (!partial) out.category = 'other';
+  if (has('price')) out.price = toInt(body.price, 0, 0, 1e12);
+  else if (!partial) out.price = 0;
+  if (has('priceLabel')) out.price_label = cleanText(body.priceLabel, 40) || 'استعلامی';
+  else if (!partial) out.price_label = 'استعلامی';
+  if (has('cover')) {
+    out.cover = cleanText(body.cover, 400);
+    if (out.cover && !isSafeUrl(out.cover)) errors.cover = 'آدرس تصویر باید با https:// یا / شروع شود.';
+  } else if (!partial) out.cover = '';
+  if (has('icon')) out.icon = PATTERNS.icon.test(String(body.icon || '')) ? String(body.icon) : 'cube';
+  else if (!partial) out.icon = 'cube';
+  if (has('features')) out.features = toStringArray(body.features, 20, 160);
+  else if (!partial) out.features = [];
+  if (has('blocks')) {
+    const rb = validateBlocks(body.blocks);
+    if (!rb.ok) errors.blocks = rb.error;
+    else out.blocks = rb.value;
+  } else if (!partial) out.blocks = [];
+  if (has('ctaLabel')) out.cta_label = cleanText(body.ctaLabel, 60) || 'ثبت سفارش';
+  else if (!partial) out.cta_label = 'ثبت سفارش';
+  if (has('ctaHref')) {
+    out.cta_href = cleanText(body.ctaHref, 400) || '/order';
+    if (!isSafeUrl(out.cta_href)) errors.ctaHref = 'لینک دکمه باید با https:// یا / شروع شود.';
+  } else if (!partial) out.cta_href = '/order';
+  if (has('status')) out.status = oneOf(body.status, ARTICLE_STATUS, 'draft');
+  else if (!partial) out.status = 'draft';
+  if (has('featured')) out.featured = toBool(body.featured) ? 1 : 0;
+  else if (!partial) out.featured = 0;
+  if (has('sort')) out.sort = toInt(body.sort, 0, 0, 9999);
+  else if (!partial) out.sort = 0;
+  return result(errors, out);
+}
+
+/* ---------- CMS: صفحه سفارشی ---------- */
+export function validatePage(body, { partial = false } = {}) {
+  const errors = {};
+  const out = {};
+  const has = (k) => Object.prototype.hasOwnProperty.call(body || {}, k);
+
+  if (!partial || has('title')) {
+    out.title = cleanText(body.title, 140);
+    if (out.title.length < 3) errors.title = 'عنوان صفحه باید حداقل ۳ کاراکتر باشد.';
+  }
+  if (!partial || has('slug')) {
+    out.slug = slugify(body.slug || body.title || '');
+    if (!PATTERNS.slug.test(out.slug)) errors.slug = 'نامک (slug) معتبر نیست.';
+  }
+  if (has('excerpt')) out.excerpt = cleanText(body.excerpt, 400);
+  else if (!partial) out.excerpt = '';
+  if (has('blocks')) {
+    const rb = validateBlocks(body.blocks);
+    if (!rb.ok) errors.blocks = rb.error;
+    else out.blocks = rb.value;
+  } else if (!partial) out.blocks = [];
+  if (has('status')) out.status = oneOf(body.status, ARTICLE_STATUS, 'draft');
+  else if (!partial) out.status = 'draft';
+  if (has('showInFooter')) out.show_in_footer = toBool(body.showInFooter) ? 1 : 0;
+  else if (!partial) out.show_in_footer = 0;
+  if (has('sort')) out.sort = toInt(body.sort, 0, 0, 9999);
+  else if (!partial) out.sort = 0;
+  return result(errors, out);
+}
+
 /* ---------- تنظیمات سایت ---------- */
 export function validateSetting(body) {
   const errors = {};
   const key = cleanText(body.key, 40);
   if (!SETTINGS_KEYS.includes(key)) {
     return result({ key: 'کلید تنظیمات نامعتبر است.' }, {});
+  }
+  if (key === 'brand') {
+    const rb = validateBrand(body.value);
+    if (!rb.ok) return result({ value: Object.values(rb.errors)[0] }, {});
+    return result({}, { key, value: JSON.stringify(rb.value) });
   }
   let value = body.value;
   if (typeof value === 'string') {

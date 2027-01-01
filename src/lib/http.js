@@ -91,6 +91,7 @@ export function securityHeaders(response, { secure = false } = {}) {
       "script-src 'self'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
+      "media-src 'self' https:",
       "font-src 'self'",
       "connect-src 'self'",
       "object-src 'none'",

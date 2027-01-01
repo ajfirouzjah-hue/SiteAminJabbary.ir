@@ -75,6 +75,21 @@
     });
   }
 
+  function loadProducts() {
+    var host = document.getElementById('homeProducts');
+    if (!host) return;
+    AJ.api.public.products().then(function (list) {
+      var items = list.filter(function (p) { return p.featured; });
+      if (items.length < 2) items = list;
+      items = items.slice(0, 3);
+      host.innerHTML = items.length
+        ? items.map(C.productCard).join('')
+        : C.empty('هنوز محصولی منتشر نشده است', 'به‌زودی محصولات جدید اضافه می‌شوند.');
+    }).catch(function () {
+      host.innerHTML = C.empty('دریافت محصولات ناموفق بود', '');
+    });
+  }
+
   function loadArticles(settings) {
     var host = document.getElementById('homeArticles');
     if (!host) return;
@@ -92,6 +107,7 @@
     renderHero(settings);
     loadFeatured(settings);
     loadServices();
+    loadProducts();
     loadArticles(settings);
   };
 })(window, document);

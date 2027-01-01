@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080d12" />
+  <title>محصولات و پکیج‌ها | امین جباری فیروزجاه</title>
+  <meta name="description" content="محصولات دیجیتال و پکیج‌های آماده طراحی — نرم‌افزار، قالب رابط کاربری و بسته‌های حرفه‌ای" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+  <link rel="canonical" href="/products" />
+  <link rel="stylesheet" href="/assets/css/tokens.css" />
+  <link rel="stylesheet" href="/brand.css" />
+  <link rel="stylesheet" href="/assets/css/base.css" />
+  <link rel="stylesheet" href="/assets/css/components.css" />
+  <link rel="stylesheet" href="/assets/css/site.css" />
+  <link rel="stylesheet" href="/assets/css/pages.css" />
+</head>
+<body data-page="products" id="top">
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+  <div id="siteHeader"></div>
+
+  <main id="main">
+    <section class="page-hero" id="products-intro">
+      <div class="container">
+        <nav aria-label="مسیر صفحه"><ol class="breadcrumbs"><li><a href="/">خانه</a></li><li aria-current="page">محصولات</li></ol></nav>
+        <h1>محصولات و پکیج‌ها</h1>
+        <p>محصولات دیجیتال و بسته‌های آماده‌ای که می‌توانید تهیه کنید؛ هر محصول صفحه اختصاصی با جزئیات، امکانات و راه‌های تهیه دارد.</p>
+      </div>
+    </section>
+
+    <section class="section" id="products-list" aria-label="فهرست محصولات">
+      <div class="container">
+        <div id="pageAlert" hidden></div>
+        <div class="product-grid" id="productsGrid">
+          <div class="loading-block"><span class="spinner" aria-hidden="true"></span>در حال بارگذاری محصولات…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cta" aria-label="ثبت سفارش">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>محصول موردنظر شما در فهرست نیست؟</h2>
+            <p>سفارش اختصاصی ثبت کنید تا دقیقاً متناسب با نیاز شما ساخته شود.</p>
+          </div>
+          <div class="hero-ctas" style="margin:0">
+            <a class="btn btn-primary btn-lg" href="/order" data-track-cta="products_order">ثبت سفارش اختصاصی</a>
+            <a class="btn btn-outline btn-lg" href="/contact">تماس با من</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/assets/js/core/utils.js"></script>
+  <script src="/assets/js/core/api.js"></script>
+  <script src="/assets/js/core/tracker.js"></script>
+  <script src="/assets/js/site/common.js"></script>
+  <script src="/assets/js/site/cards.js"></script>
+  <script src="/assets/js/site/products.js"></script>
+</body>
+</html>

@@ -114,6 +114,7 @@
     projectView: function (slug, category) { push('project_view', { projectId: slug, category: category || '' }); flush(); },
     filter: function (category) { push('project_filter', { category: category || 'all' }); },
     articleView: function (slug) { push('article_view', { projectId: slug, target: 'article' }); flush(); },
+    productView: function (slug) { push('project_view', { projectId: slug, category: 'product' }); flush(); },
     serviceView: function (slug) { push('service_view', { projectId: slug, target: 'service' }); flush(); },
     contactSubmit: function (subject) { push('contact_submit', { target: subject || 'contact_form' }); flush(); },
     orderSubmit: function (service) { push('order_submit', { category: service || '', target: 'order_form' }); flush(); },

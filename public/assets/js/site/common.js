@@ -44,6 +44,7 @@
       { href: '/', label: 'خانه', key: 'home' },
       { href: '/portfolio', label: 'نمونه‌کارها', key: 'portfolio' },
       { href: '/services', label: 'خدمات', key: 'services' },
+      { href: '/products', label: 'محصولات', key: 'products' },
       { href: '/articles', label: 'مقالات', key: 'articles' },
       { href: '/about', label: 'درباره من', key: 'about' },
       { href: '/contact', label: 'تماس با من', key: 'contact' }
@@ -54,6 +55,8 @@
     if (page === 'project') return 'portfolio';
     if (page === 'article') return 'articles';
     if (page === 'service') return 'services';
+    if (page === 'product') return 'products';
+    if (page === 'page') return '';
     return page;
   }
 
@@ -131,6 +134,9 @@
     }).join('');
     var year;
     try { year = new Intl.DateTimeFormat('fa-IR', { year: 'numeric' }).format(new Date()); } catch (e) { year = '۱۴۰۵'; }
+    var pageLinks = (settings && Array.isArray(settings.pages) ? settings.pages : []).map(function (p) {
+      return '<li><a href="/pages/' + encodeURIComponent(p.slug) + '">' + U.escapeHtml(p.title) + '</a></li>';
+    }).join('');
 
     host.innerHTML =
       '<footer class="site-footer">' +
@@ -146,10 +152,12 @@
             '<div class="footer-col"><h3>دسترسی سریع</h3><ul>' +
               '<li><a href="/portfolio">نمونه‌کارها</a></li>' +
               '<li><a href="/services">خدمات</a></li>' +
+              '<li><a href="/products">محصولات</a></li>' +
               '<li><a href="/articles">مقالات</a></li>' +
               '<li><a href="/about">درباره من</a></li>' +
               '<li><a href="/order">ثبت سفارش</a></li>' +
               '<li><a href="/contact">تماس با من</a></li>' +
+              pageLinks +
             '</ul></div>' +
             '<div class="footer-col"><h3>راه‌های ارتباطی</h3><ul>' + contactHtml + '</ul></div>' +
           '</div>' +
@@ -174,6 +182,8 @@
       if (p) AJ.tracker.projectView(p.getAttribute('data-project'), p.getAttribute('data-category') || '');
       var a = e.target.closest('[data-article]');
       if (a) AJ.tracker.articleView(a.getAttribute('data-article'));
+      var pr = e.target.closest('[data-product]');
+      if (pr) AJ.tracker.productView(pr.getAttribute('data-product'));
     });
   }
 

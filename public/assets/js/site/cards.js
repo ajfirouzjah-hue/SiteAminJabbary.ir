@@ -67,6 +67,35 @@
     '</article>';
   }
 
+  function productCategoryLabel(id) {
+    var map = { software: 'نرم‌افزار', template: 'قالب و پکیج', service: 'بسته خدماتی', course: 'دوره آموزشی', other: 'محصول' };
+    return map[id] || 'محصول';
+  }
+
+  function productPrice(p) {
+    if (Number(p.price) > 0) return U.formatToman(p.price);
+    return p.priceLabel || 'استعلامی';
+  }
+
+  function productCard(p) {
+    var media = p.cover
+      ? '<img src="' + U.escapeHtml(p.cover) + '" alt="' + U.escapeHtml(p.title) + '" loading="lazy" decoding="async" />'
+      : U.icon(p.icon || 'cube', 52);
+    return '<a class="product-card" href="/products/' + encodeURIComponent(p.slug) + '" data-product="' + U.escapeHtml(p.slug) + '">' +
+      '<span class="product-thumb">' + media +
+        '<span class="project-cat-badge">' + U.escapeHtml(productCategoryLabel(p.category)) + '</span>' +
+      '</span>' +
+      '<span class="product-body">' +
+        '<h3>' + U.escapeHtml(p.title) + '</h3>' +
+        '<p>' + U.escapeHtml(p.subtitle || '') + '</p>' +
+        '<span class="product-foot">' +
+          '<span class="product-price">' + U.escapeHtml(productPrice(p)) + '</span>' +
+          '<span class="project-more">مشاهده محصول ' + U.icon('arrow-left', 14) + '</span>' +
+        '</span>' +
+      '</span>' +
+    '</a>';
+  }
+
   function empty(title, text) {
     return '<div class="empty" style="grid-column:1/-1">' + U.icon('inbox', 42) + '<strong>' + U.escapeHtml(title) + '</strong><span>' + U.escapeHtml(text || '') + '</span></div>';
   }
@@ -75,5 +104,5 @@
     return '<div class="loading-block"><span class="spinner" aria-hidden="true"></span>' + U.escapeHtml(text || 'در حال بارگذاری…') + '</div>';
   }
 
-  AJ.cards = { projectCard: projectCard, articleCard: articleCard, serviceCard: serviceCard, empty: empty, loading: loading, labelOf: labelOf };
+  AJ.cards = { projectCard: projectCard, articleCard: articleCard, serviceCard: serviceCard, productCard: productCard, productPrice: productPrice, productCategoryLabel: productCategoryLabel, empty: empty, loading: loading, labelOf: labelOf };
 })(window);
