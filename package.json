@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "test": "node --disable-warning=ExperimentalWarning tests/run-tests.mjs",
     "hash-password": "node scripts/hash-password.mjs",
+    "setup:d1": "node scripts/setup-d1.mjs",
     "db:reset": "node --disable-warning=ExperimentalWarning scripts/reset-db.mjs",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",

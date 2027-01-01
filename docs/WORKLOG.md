@@ -14,7 +14,8 @@
 | ۴ | ویرایشگر بلوکی پنل + پیش‌نمایش سرور (مقاله/محصول/صفحه) | ✅ تکمیل (تست مرورگر) |
 | ۵ | بخش هویت برند در پنل + پیش‌نمایش زنده | ✅ تکمیل (تست مرورگر) |
 | ۶ | تست جامع، build، dry-run، workerd، موبایل | ✅ تکمیل (۱۴۶ تست موفق) |
-| ۷ | commit و push نسخه 3.0.0 به مخزن | ⏳ در حال انجام |
+| ۷ | commit و push نسخه 3.0.0 به مخزن | ✅ تکمیل (کامیت e98d2e0) |
+| ۸ | رفع خطای بیلد Cloudflare Workers Builds | ✅ تکمیل (نام Worker اصلاح شد؛ اسکریپت setup:d1 اضافه شد) |
 
 ## فاز ۰ — پایه‌گذاری (تکمیل‌شده)
 - نسخه ۲ در `../amin-site-v2` و نسخه ۱ در `../amin-portfolio` دست‌نخورده ماندند.
@@ -72,3 +73,13 @@
 ## یادداشت‌های محلی (خارج از مخزن)
 - رمز محلی توسعه در `.dev.vars` است (در اولین اجرا تصادفی ساخته شد؛ در git نیست).
 - پایگاه داده محلی Node: `.dev-data/local.sqlite`؛ پایگاه داده محلی workerd: `.wrangler/state/v3/d1`.
+
+## فاز ۸ — رفع خطای بیلد کلادفلر (تکمیل‌شده)
+
+- لاگ بیلد Workers Builds نشان داد دو مشکل وجود دارد:
+  1. نام Worker در wrangler.jsonc برابر site-amin-jabbary بود ولی پروژه CI نام siteaminjabbary-ir دارد → نام به siteaminjabbary-ir تغییر کرد.
+  2. خطای D1 (کد 10181): database_id هنوز 00000000-0000-0000-0000-000000000000 بود و پایگاه داده در حساب کاربر ساخته نشده بود.
+- چون این محیط به حساب کلادفلر کاربر دسترسی ندارد (wrangler whoami: not authenticated)، شناسه واقعی D1 از اینجا قابل دریافت نیست.
+- افزوده شد: اسکریپت scripts/setup-d1.mjs (npm run setup:d1) که پس از wrangler login، پایگاه داده amin-site-db را می‌سازد/پیدا می‌کند و database_id را خودکار در wrangler.jsonc می‌نویسد.
+- build.mjs در صورت باقی‌ماندن شناسه جایگزین هشدار می‌دهد؛ README و docs/DEPLOY_CLOUDFLARE.md به‌روزرسانی شدند.
+- مراحل باقی‌مانده برای کاربر: npx wrangler login → npm run setup:d1 → commit و push wrangler.jsonc → npm run db:migrate:remote → ثبت Secret ADMIN_PASSWORD_HASH → بیلد مجدد در کلادفلر.

@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "site-amin-jabbary",
+  // نام Worker باید با نام پروژه Workers Builds در کلادفلر یکی باشد (siteaminjabbary-ir)
+  "name": "siteaminjabbary-ir",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "observability": {

@@ -32,6 +32,8 @@ database_id = "1a2b3c4d-...."
 
 فایل `wrangler.jsonc` را باز کنید و در بخش `d1_databases` مقدار `database_id` را جایگزین `00000000-0000-0000-0000-000000000000` کنید.
 
+> **راه سریع‌تر:** پس از `npx wrangler login` کافی است `npm run setup:d1` را اجرا کنید؛ این اسکریپت پایگاه داده `amin-site-db` را می‌سازد (یا پیدا می‌کند) و `database_id` را خودکار در `wrangler.jsonc` می‌نویسد.
+
 ## گام ۲ — اعمال مهاجرت‌ها (ساخت جدول‌ها + محتوای اولیه)
 
 ```bash
@@ -65,7 +67,7 @@ npx wrangler secret put ADMIN_PASSWORD_HASH
 npx wrangler deploy
 ```
 
-خروجی آدرسی شبیه `https://site-amin-jabbary.<subdomain>.workers.dev` می‌دهد. همان لحظه قابل تست است:
+خروجی آدرسی شبیه `https://siteaminjabbary-ir.<subdomain>.workers.dev` می‌دهد. همان لحظه قابل تست است:
 
 - `/` سایت
 - `/login` ورود مدیر
@@ -74,7 +76,7 @@ npx wrangler deploy
 
 ## گام ۵ — اتصال دامنه سفارشی
 
-1. در Cloudflare Dashboard → Workers & Pages → پروژه `site-amin-jabbary` → Settings → Domains & Routes → Add → Custom domain
+1. در Cloudflare Dashboard → Workers & Pages → پروژه `siteaminjabbary-ir` → Settings → Domains & Routes → Add → Custom domain
 2. `aminjabbary.ir` (و در صورت نیاز `www.aminjabbary.ir`) را وارد کنید. رکورد DNS به‌صورت خودکار ساخته می‌شود (اگر دامنه در همان حساب Cloudflare باشد).
 3. گواهی SSL به‌صورت خودکار صادر می‌شود. چون Worker روی HTTPS اجرا می‌شود، کوکی نشست با پرچم `Secure` ارسال می‌شود و HSTS هم فعال است.
 
@@ -96,7 +98,7 @@ curl https://aminjabbary.ir/robots.txt                # Disallow: /admin, /crm, 
 
 ---
 
-## روش جایگزین: اتصال مخزن GitHub به Cloudflare (اختیاری)
+## روش جایگزین: اتصال مخزن GitHub به Cloudflare (Workers Builds)
 
 اگر می‌خواهید با هر push به مخزن، انتشار خودکار انجام شود:
 
@@ -104,7 +106,8 @@ curl https://aminjabbary.ir/robots.txt                # Disallow: /admin, /crm, 
 2. مخزن `ajfirouzjah-hue/SiteAminJabbary.ir` را انتخاب کنید
 3. Build command: `npm run build` — Deploy command: `npx wrangler deploy`
 4. در بخش Variables & Secrets، مقدار `ADMIN_PASSWORD_HASH` را به‌صورت Secret اضافه کنید
-5. اتصال D1 (`DB`) و Assets در `wrangler.jsonc` تعریف شده است؛ فقط `database_id` واقعی باید در فایل باشد
+5. اتصال D1 (`DB`) و Assets در `wrangler.jsonc` تعریف شده است؛ فقط `database_id` واقعی باید در فایل باشد. نام Worker در `wrangler.jsonc` برابر `siteaminjabbary-ir` است تا با نام پروژه Workers Builds یکی باشد.
+6. اگر بیلد با خطای «D1 binding DB references database 00000000-... not found» متوقف شد، یعنی `database_id` هنوز جایگزین نشده است: روی سیستم خود `npx wrangler login` و سپس `npm run setup:d1` را اجرا کنید، `wrangler.jsonc` به‌روزشده را commit و push کنید.
 
 > توجه: در حالت اتصال Git، هر بار که `wrangler.jsonc` را تغییر دهید باید `database_id` را در مخزن به‌روز کنید (شناسه D1 محرمانه نیست، اما اگر نمی‌خواهید در مخزن باشد از روش دستی `wrangler deploy` استفاده کنید).
 
@@ -114,7 +117,8 @@ curl https://aminjabbary.ir/robots.txt                # Disallow: /admin, /crm, 
 
 | خطا | راه‌حل |
 |---|---|
-| `database_id ... not found` یا خطای D1 | مقدار `database_id` در `wrangler.jsonc` را با خروجی `wrangler d1 create` جایگزین کنید |
+| `database_id ... not found` یا خطای D1 (کد 10181) | `npm run setup:d1` را اجرا کنید تا `database_id` واقعی در `wrangler.jsonc` نوشته شود؛ سپس commit و push |
+| هشدار `Failed to match Worker name` | نام `wrangler.jsonc` باید `siteaminjabbary-ir` باشد (در نسخه ۳ اصلاح شده است) |
 | `no such table` | مهاجرت‌ها را روی محیط ریموت اجرا کنید: `npx wrangler d1 migrations apply amin-site-db --remote` |
 | ورود با خطای «نام کاربری یا رمز عبور اشتباه» | مقدار `ADMIN_PASSWORD_HASH` را دوباره با `npm run hash-password` بسازید و `npx wrangler secret put ADMIN_PASSWORD_HASH` را تکرار کنید؛ نام کاربری باید با `ADMIN_USERNAME` یکی باشد |
 | قفل شدن ورود | ۱۵ دقیقه صبر کنید یا در D1 رکورد `login_locks` را پاک کنید: `npx wrangler d1 execute amin-site-db --remote --command "DELETE FROM login_locks"` |

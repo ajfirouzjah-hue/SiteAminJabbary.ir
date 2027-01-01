@@ -74,6 +74,12 @@ for (const file of htmlFiles) {
   if (next !== content) fs.writeFileSync(file, next, 'utf8');
 }
 
+// هشدار زودهنگام اگر شناسه D1 هنوز جایگزین نشده باشد
+const wranglerCfg = fs.readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf8');
+if (wranglerCfg.includes('00000000-0000-0000-0000-000000000000')) {
+  console.warn('⚠ هشدار: database_id در wrangler.jsonc هنوز مقدار جایگزین است. پیش از deploy دستور «npm run setup:d1» را اجرا کنید.');
+}
+
 const totalBytes = walk(OUT).reduce((sum, f) => sum + fs.statSync(f).size, 0);
 console.log('✔ build کامل شد');
 console.log('  خروجی: dist/public');

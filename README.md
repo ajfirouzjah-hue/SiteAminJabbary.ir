@@ -145,13 +145,15 @@ npm run preview                            # build + wrangler dev (workerd + D1 
 
 ```bash
 npx wrangler login
-npx wrangler d1 create amin-site-db          # database_id را در wrangler.jsonc جایگزین کنید
+npm run setup:d1                             # ساخت amin-site-db و جایگزینی خودکار database_id در wrangler.jsonc
 npm run build
-npx wrangler d1 migrations apply amin-site-db --remote   # 0001 تا 0003
+npm run db:migrate:remote                    # اعمال مهاجرت‌های 0001 تا 0003 روی D1 واقعی
 npm run hash-password -- "رمز-قوی-مدیر"
 npx wrangler secret put ADMIN_PASSWORD_HASH
 npx wrangler deploy
 ```
+
+**اگر مخزن را به Workers Builds کلادفلر وصل کرده‌اید:** نام Worker در `wrangler.jsonc` برابر `siteaminjabbary-ir` است (هم‌نام پروژه). فقط کافی است یک‌بار روی سیستم خودتان `npx wrangler login` و سپس `npm run setup:d1` را اجرا کنید، `wrangler.jsonc` به‌روزشده را commit و push کنید و `npm run db:migrate:remote` را بزنید. اگر `database_id` هنوز صفر بماند، دیپلوی کلادفلر با خطای «D1 binding 'DB' references database ... not found» متوقف می‌شود.
 
 > اگر نسخه ۲ را قبلاً روی D1 مستقر کرده‌اید، فقط مهاجرت `0003_brand_and_blocks.sql` به‌صورت خودکار اعمال می‌شود و داده‌های موجود حفظ می‌شوند.
 
