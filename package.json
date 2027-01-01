@@ -1,6 +1,6 @@
 {
   "name": "amin-site-v3",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "private": true,
   "description": "وب‌سایت چندصفحه‌ای، هویت برند، ویرایشگر بلوکی محتوا، مدیریت محتوا و سرنخ‌ها/فروش امین جباری فیروزجاه — Cloudflare Workers + D1",
   "type": "module",

@@ -153,6 +153,8 @@ npx wrangler secret put ADMIN_PASSWORD_HASH
 npx wrangler deploy
 ```
 
+**ساخت خودکار D1 در بیلد کلادفلر (از ۳.۰.۱):** اسکریپت `scripts/build.mjs` در محیط Workers Builds (وقتی `WORKERS_CI` یا توکن کلادفلر موجود باشد) و در صورت جایگزین‌بودن `database_id`، به‌صورت خودکار پایگاه داده `amin-site-db` را می‌سازد یا پیدا می‌کند، شناسه را در `wrangler.jsonc` می‌نویسد و مهاجرت‌ها را روی D1 واقعی اعمال می‌کند؛ سپس مرحله deploy همان بیلد موفق می‌شود. اگر توکن CI اجازه D1 نداشته باشد، پیام راهنما در لاگ بیلد چاپ می‌شود و باید `npm run setup:d1` را روی سیستم خود اجرا و `wrangler.jsonc` را push کنید.
+
 **اگر مخزن را به Workers Builds کلادفلر وصل کرده‌اید:** نام Worker در `wrangler.jsonc` برابر `siteaminjabbary-ir` است (هم‌نام پروژه). فقط کافی است یک‌بار روی سیستم خودتان `npx wrangler login` و سپس `npm run setup:d1` را اجرا کنید، `wrangler.jsonc` به‌روزشده را commit و push کنید و `npm run db:migrate:remote` را بزنید. اگر `database_id` هنوز صفر بماند، دیپلوی کلادفلر با خطای «D1 binding 'DB' references database ... not found» متوقف می‌شود.
 
 > اگر نسخه ۲ را قبلاً روی D1 مستقر کرده‌اید، فقط مهاجرت `0003_brand_and_blocks.sql` به‌صورت خودکار اعمال می‌شود و داده‌های موجود حفظ می‌شوند.

@@ -16,6 +16,7 @@
 | ۶ | تست جامع، build، dry-run، workerd، موبایل | ✅ تکمیل (۱۴۶ تست موفق) |
 | ۷ | commit و push نسخه 3.0.0 به مخزن | ✅ تکمیل (کامیت e98d2e0) |
 | ۸ | رفع خطای بیلد Cloudflare Workers Builds | ✅ تکمیل (نام Worker اصلاح شد؛ اسکریپت setup:d1 اضافه شد) |
+| ۹ | ساخت خودکار D1 در بیلد CI (رفع دائمی خطای 10181) | ✅ تکمیل (تست محلی و مسیر خطا؛ منتظر بیلد بعدی کلادفلر) |
 
 ## فاز ۰ — پایه‌گذاری (تکمیل‌شده)
 - نسخه ۲ در `../amin-site-v2` و نسخه ۱ در `../amin-portfolio` دست‌نخورده ماندند.
@@ -83,3 +84,14 @@
 - افزوده شد: اسکریپت scripts/setup-d1.mjs (npm run setup:d1) که پس از wrangler login، پایگاه داده amin-site-db را می‌سازد/پیدا می‌کند و database_id را خودکار در wrangler.jsonc می‌نویسد.
 - build.mjs در صورت باقی‌ماندن شناسه جایگزین هشدار می‌دهد؛ README و docs/DEPLOY_CLOUDFLARE.md به‌روزرسانی شدند.
 - مراحل باقی‌مانده برای کاربر: npx wrangler login → npm run setup:d1 → commit و push wrangler.jsonc → npm run db:migrate:remote → ثبت Secret ADMIN_PASSWORD_HASH → بیلد مجدد در کلادفلر.
+
+## فاز ۹ — ساخت خودکار D1 در بیلد کلادفلر (تکمیل‌شده)
+
+- لاگ دوم نشان داد نام Worker درست شده اما خطای 10181 (database_id صفر) باقی است؛ کاربر هنوز D1 نساخته و این محیط هم به حساب کلادفلر دسترسی ندارد.
+- راه‌حل: scripts/build.mjs در محیط CI (WORKERS_CI/CI یا توکن کلادفلر) و در صورت صفر بودن database_id، به‌صورت خودکار:
+  1. wrangler d1 list --json → یافتن amin-site-db یا wrangler d1 create amin-site-db --location apac
+  2. نوشتن شناسه در wrangler.jsonc (در همان workspace بیلد تا مرحله deploy از آن استفاده کند)
+  3. wrangler d1 migrations apply amin-site-db --remote --force
+- در محیط محلی (بدون CI) فقط هشدار می‌دهد و سریع رد می‌شود؛ مسیر خطا با توکن نامعتبر تست شد (بیلد موفق، بدون تغییر config).
+- مستندات README و DEPLOY_CLOUDFLARE به‌روزرسانی شد.
+- پس از push، Workers Builds خودکار بیلد جدید را اجرا می‌کند؛ اگر توکن CI اجازه D1 داشته باشد دیپلوی موفق می‌شود. سپس فقط ثبت Secret ADMIN_PASSWORD_HASH و اتصال دامنه می‌ماند.

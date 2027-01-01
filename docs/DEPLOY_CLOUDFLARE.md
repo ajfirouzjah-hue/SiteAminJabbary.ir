@@ -117,7 +117,7 @@ curl https://aminjabbary.ir/robots.txt                # Disallow: /admin, /crm, 
 
 | خطا | راه‌حل |
 |---|---|
-| `database_id ... not found` یا خطای D1 (کد 10181) | `npm run setup:d1` را اجرا کنید تا `database_id` واقعی در `wrangler.jsonc` نوشته شود؛ سپس commit و push |
+| `database_id ... not found` یا خطای D1 (کد 10181) | از نسخه ۳.۰.۱ اسکریپت build در محیط Workers Builds خودکار D1 را می‌سازد/پیدا می‌کند و مهاجرت‌ها را اعمال می‌کند. اگر باز هم خطا دیدید: `npm run setup:d1` را روی سیستم خود اجرا کنید، `wrangler.jsonc` را commit و push کنید، یا D1 را از داشبورد (Storage & Databases → D1 → Create با نام `amin-site-db`) بسازید و شناسه را در `wrangler.jsonc` بگذارید |
 | هشدار `Failed to match Worker name` | نام `wrangler.jsonc` باید `siteaminjabbary-ir` باشد (در نسخه ۳ اصلاح شده است) |
 | `no such table` | مهاجرت‌ها را روی محیط ریموت اجرا کنید: `npx wrangler d1 migrations apply amin-site-db --remote` |
 | ورود با خطای «نام کاربری یا رمز عبور اشتباه» | مقدار `ADMIN_PASSWORD_HASH` را دوباره با `npm run hash-password` بسازید و `npx wrangler secret put ADMIN_PASSWORD_HASH` را تکرار کنید؛ نام کاربری باید با `ADMIN_USERNAME` یکی باشد |
